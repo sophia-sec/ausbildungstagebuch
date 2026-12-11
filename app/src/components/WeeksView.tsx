@@ -26,8 +26,8 @@ export interface WeekSummary {
 }
 
 export const REVIEW_BADGE: Record<string, { label: string; cls: string }> = {
-  freigegeben: { label: "freigegeben", cls: "bg-[#e9f5f0] text-[#4b907e]" },
-  abgelehnt: { label: "überarbeiten", cls: "bg-[#fdf0ee] text-[#b4574a]" },
+  freigegeben: { label: "freigegeben", cls: "bg-surf-e9f5f0 text-ink-4b907e" },
+  abgelehnt: { label: "überarbeiten", cls: "bg-surf-fdf0ee text-ink-b4574a" },
 };
 
 export function WeeksView({
@@ -172,28 +172,28 @@ export function WeeksView({
       />
 
       {error && (
-        <div className="mb-5 rounded-xl border border-[#f0d3ce] bg-[#fdf3f1] px-4 py-3 text-[12px] text-[#a3493c]">
+        <div className="mb-5 rounded-xl border border-line-f0d3ce bg-surf-fdf3f1 px-4 py-3 text-[13px] text-ink-a3493c">
           {error}
         </div>
       )}
 
       {isOwner && entries && <GapsPanel open={open} onJumpToDay={onJumpToDay} />}
 
-      <section className="rounded-2xl border border-[#dfeae5] bg-white shadow-[0_8px_28px_rgba(30,74,62,0.045)]">
-        <div className="flex flex-col gap-3 border-b border-[#edf1ef] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      <section className="rounded-2xl border border-line-dfeae5 bg-surf-ffffff shadow-[0_8px_28px_rgba(30,74,62,0.045)]">
+        <div className="flex flex-col gap-3 border-b border-line-edf1ef p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div>
-            <h2 className="text-[15px] font-semibold text-[#244a41]">Berichtshefte</h2>
-            <p className="mt-1 text-[12px] text-[#91a09c]">
+            <h2 className="text-[15px] font-semibold text-ink-244a41">Berichtshefte</h2>
+            <p className="mt-1 text-[13px] text-ink-91a09c">
               {profile?.ausbildungsbeginn
                 ? "Seit Ausbildungsbeginn"
                 : "Seit deinem ersten Eintrag – Ausbildungsbeginn in den Einstellungen eintragen, damit nichts fehlt"}
             </p>
           </div>
         </div>
-        <div className="divide-y divide-[#edf1ef]">
-          {entries === null && <p className="px-6 py-6 text-[12px] text-[#93a19d]">Lädt …</p>}
+        <div className="divide-y divide-line-edf1ef">
+          {entries === null && <p className="px-6 py-6 text-[13px] text-ink-93a19d">Lädt …</p>}
           {entries !== null && weeks.length === 0 && (
-            <p className="px-6 py-6 text-[12px] text-[#93a19d]">
+            <p className="px-6 py-6 text-[13px] text-ink-93a19d">
               Noch keine Wochen mit Einträgen vorhanden.
             </p>
           )}
@@ -208,23 +208,25 @@ export function WeeksView({
                   <div className="flex min-w-0 flex-1 items-center gap-3">
                     <div
                       className={`flex size-9 shrink-0 items-center justify-center rounded-lg ${
-                        isSigned ? "bg-[#e9f5f0] text-[#4b9783]" : "bg-[#fff6df] text-[#c18b34]"
+                        isSigned
+                          ? "bg-surf-e9f5f0 text-ink-4b9783"
+                          : "bg-surf-fff6df text-ink-c18b34"
                       }`}
                     >
                       <FileText className="size-[17px]" />
                     </div>
                     <div className="min-w-0">
-                      <p className="truncate text-[13px] font-medium text-[#365b52]">
+                      <p className="truncate text-[13px] font-medium text-ink-365b52">
                         KW {week.weekNumber} · {fmtDayShort(week.monday)} –{" "}
                         {fmtDayShort(addDays(week.monday, 4))}
                       </p>
-                      <p className="mt-1 text-[11px] text-[#99a6a2]">
+                      <p className="mt-1 text-xs text-ink-99a6a2">
                         {formatDuration(week.hours) || "0 Min"}
                         {week.daysDue > 0 && (
                           <>
                             {" · "}
                             {complete ? (
-                              <span className="text-[#3f8f7a]">alle Tage erfasst</span>
+                              <span className="text-ink-3f8f7a">alle Tage erfasst</span>
                             ) : isOwner ? (
                               <button
                                 onClick={() => {
@@ -234,12 +236,12 @@ export function WeeksView({
                                   );
                                   onJumpToDay(gap?.date ?? week.monday);
                                 }}
-                                className="font-medium text-[#b7791f] underline decoration-dotted underline-offset-2"
+                                className="font-medium text-ink-b7791f underline decoration-dotted underline-offset-2"
                               >
                                 {week.daysDone}/{week.daysDue} Tage erfasst – nachtragen
                               </button>
                             ) : (
-                              <span className="text-[#b7791f]">
+                              <span className="text-ink-b7791f">
                                 {week.daysDone}/{week.daysDue} Tage erfasst
                               </span>
                             )}
@@ -251,14 +253,16 @@ export function WeeksView({
                   <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
                     {badge && (
                       <span
-                        className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${badge.cls}`}
+                        className={`rounded-full px-2.5 py-1 text-xs font-semibold ${badge.cls}`}
                       >
                         {badge.label}
                       </span>
                     )}
                     <span
-                      className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${
-                        isSigned ? "bg-[#e9f5f0] text-[#4b907e]" : "bg-[#fff6df] text-[#b6802c]"
+                      className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                        isSigned
+                          ? "bg-surf-e9f5f0 text-ink-4b907e"
+                          : "bg-surf-fff6df text-ink-b6802c"
                       }`}
                     >
                       {signed === null
@@ -270,7 +274,7 @@ export function WeeksView({
                     <a
                       href={`/api/weekly/pdf?date=${week.monday}`}
                       download
-                      className="rounded-lg p-2 text-[#91a39d] hover:bg-[#eff6f3] hover:text-[#39796b]"
+                      className="rounded-lg p-2 text-ink-91a39d hover:bg-surf-eff6f3 hover:text-ink-39796b"
                       aria-label="PDF herunterladen"
                       title="PDF herunterladen"
                     >
@@ -279,7 +283,7 @@ export function WeeksView({
                     {isSigned && (
                       <a
                         href={`/api/weekly/signed?date=${week.monday}&download=1`}
-                        className="rounded-lg p-2 text-[#91a39d] hover:bg-[#eff6f3] hover:text-[#39796b]"
+                        className="rounded-lg p-2 text-ink-91a39d hover:bg-surf-eff6f3 hover:text-ink-39796b"
                         aria-label="Unterschriebene Version herunterladen"
                         title="Unterschriebene Version herunterladen"
                       >
@@ -290,13 +294,13 @@ export function WeeksView({
                       <>
                         <button
                           onClick={() => review(week.monday, "approve")}
-                          className="rounded-lg border border-[#cfe5dc] px-2.5 py-1.5 text-[11px] font-semibold text-[#3f8f7a] hover:bg-[#eef8f4]"
+                          className="rounded-lg border border-line-cfe5dc px-2.5 py-1.5 text-xs font-semibold text-ink-3f8f7a hover:bg-surf-eef8f4"
                         >
                           Freigeben
                         </button>
                         <button
                           onClick={() => review(week.monday, "reject")}
-                          className="rounded-lg border border-[#f0d3ce] px-2.5 py-1.5 text-[11px] font-semibold text-[#b4574a] hover:bg-[#fdf3f1]"
+                          className="rounded-lg border border-line-f0d3ce px-2.5 py-1.5 text-xs font-semibold text-ink-b4574a hover:bg-surf-fdf3f1"
                         >
                           Zurückgeben
                         </button>
@@ -304,7 +308,7 @@ export function WeeksView({
                     )}
                     {isOwner && (
                       <label
-                        className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-[#9bc3b7] bg-[#f4faf7] px-2.5 py-2 text-[11px] font-semibold text-[#4e8c7d] hover:bg-[#e9f5f0]"
+                        className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-line-9bc3b7 bg-surf-f4faf7 px-2.5 py-2 text-xs font-semibold text-ink-4e8c7d hover:bg-surf-e9f5f0"
                         aria-label="Unterschriebene Version hochladen"
                       >
                         <UploadCloud className="size-4" />
@@ -324,7 +328,7 @@ export function WeeksView({
                   </div>
                 </div>
                 {rev?.status === "abgelehnt" && rev.feedback && (
-                  <p className="rounded-lg bg-[#fdf3f1] px-3 py-2 text-[11px] text-[#a3493c]">
+                  <p className="rounded-lg bg-surf-fdf3f1 px-3 py-2 text-xs text-ink-a3493c">
                     <strong className="font-semibold">Feedback:</strong> {rev.feedback}
                   </p>
                 )}
@@ -335,10 +339,10 @@ export function WeeksView({
       </section>
 
       {isOwner && (
-        <div className="mt-5 flex gap-3 rounded-xl border border-[#e4ebe8] bg-[#f8fbfa] p-4 text-[11px] text-[#84938f]">
-          <UploadCloud className="mt-0.5 size-4 shrink-0 text-[#72a99b]" />
+        <div className="mt-5 flex gap-3 rounded-xl border border-line-e4ebe8 bg-surf-f8fbfa p-4 text-xs text-ink-84938f">
+          <UploadCloud className="mt-0.5 size-4 shrink-0 text-ink-72a99b" />
           <p>
-            <strong className="font-semibold text-[#54756d]">Unterschriebene Version?</strong> Lad
+            <strong className="font-semibold text-ink-54756d">Unterschriebene Version?</strong> Lad
             die PDF-Datei über „Upload“ hoch. Sie wird der jeweiligen Woche zugeordnet und die Woche
             als freigegeben markiert.
           </p>

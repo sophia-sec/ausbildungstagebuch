@@ -1,5 +1,6 @@
 "use client";
 
+import { AutoTextarea } from "@/components/AutoTextarea";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   CalendarDays,
@@ -55,7 +56,7 @@ export function OpenDaysBar({
 }) {
   if (open.length === 0) {
     return (
-      <div className="mb-5 flex items-center gap-2 rounded-xl border border-[#d5ebe2] bg-[#f0f9f5] px-4 py-2.5 text-[12px] font-medium text-[#3f8f7a]">
+      <div className="mb-5 flex items-center gap-2 rounded-xl border border-line-d5ebe2 bg-surf-f0f9f5 px-4 py-2.5 text-[13px] font-medium text-ink-3f8f7a">
         <Check className="size-4" /> Lückenlos: alle Werktage bis gestern sind erfasst.
       </div>
     );
@@ -69,8 +70,8 @@ export function OpenDaysBar({
   ].filter(Boolean);
 
   return (
-    <div className="mb-5 flex flex-col gap-2 rounded-xl border border-[#f0d9c2] bg-[#fffaf3] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-      <p className="text-[12px] text-[#a3703c]">
+    <div className="mb-5 flex flex-col gap-2 rounded-xl border border-line-f0d9c2 bg-surf-fffaf3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <p className="text-[13px] text-ink-a3703c">
         <strong className="font-semibold">
           {open.length} offene{open.length === 1 ? "r" : ""} Werktag{open.length === 1 ? "" : "e"}
         </strong>{" "}
@@ -79,13 +80,13 @@ export function OpenDaysBar({
       {next ? (
         <button
           onClick={() => onOpen(next.date)}
-          className="flex items-center justify-center gap-1.5 rounded-lg bg-[#c18b34] px-3 py-2 text-[12px] font-semibold text-white transition hover:bg-[#a87628]"
+          className="flex items-center justify-center gap-1.5 rounded-lg bg-surf-c18b34 px-3 py-2 text-[13px] font-semibold text-white transition hover:bg-surf-a87628"
         >
           Nächsten offenen Tag öffnen: {fmtDayShort(next.date)}
           <ChevronRight className="size-4" />
         </button>
       ) : (
-        <span className="text-[11px] text-[#a38a6d]">Das ist der letzte offene Tag.</span>
+        <span className="text-xs text-ink-a38a6d">Das ist der letzte offene Tag.</span>
       )}
     </div>
   );
@@ -670,11 +671,11 @@ export function DayView({
 
   function dayCheck(date: string): { dot: string; title: string; hint: string; tone: string } {
     const list = (entries ?? []).filter((e) => e.Datum === date);
-    const neutral = "text-[#93a19d]";
+    const neutral = "text-ink-93a19d";
     const holiday = feiertag(date, profile?.bundesland);
     if (list.length === 0 && holiday) {
       return {
-        dot: "bg-[#c9d6d2]",
+        dot: "bg-surf-c9d6d2",
         title: `Feiertag: ${holiday}`,
         hint: `Feiertag: ${holiday} – nichts einzutragen`,
         tone: neutral,
@@ -695,7 +696,7 @@ export function DayView({
     );
     if (other) {
       return {
-        dot: "bg-[#9bb0a9]",
+        dot: "bg-surf-9bb0a9",
         title: other["Finale Version"] || other["Workflow-Status"],
         hint: "",
         tone: neutral,
@@ -705,7 +706,7 @@ export function DayView({
     const missing = list.filter((e) => !(e.Stunden > 0)).length;
     if (missing > 0) {
       const t = `${missing} ${missing === 1 ? "Tätigkeit" : "Tätigkeiten"} ohne Dauer`;
-      return { dot: "bg-amber-400", title: t, hint: t, tone: "text-[#b7791f]" };
+      return { dot: "bg-amber-400", title: t, hint: t, tone: "text-ink-b7791f" };
     }
     const diff = Math.round((dayTarget - sum) * 100) / 100;
     if (diff === 0) {
@@ -713,15 +714,15 @@ export function DayView({
         dot: "bg-emerald-400",
         title: `Tagessoll erreicht (${fmtH(dayTarget)} Std)`,
         hint: `Tagessoll erreicht (${fmtH(dayTarget)} Std)`,
-        tone: "text-[#3f8f7a]",
+        tone: "text-ink-3f8f7a",
       };
     }
     if (diff > 0) {
       const t = `Noch ${fmtH(diff)} Std bis Tagessoll (${fmtH(dayTarget)} Std)`;
-      return { dot: "bg-amber-400", title: t, hint: t, tone: "text-[#b7791f]" };
+      return { dot: "bg-amber-400", title: t, hint: t, tone: "text-ink-b7791f" };
     }
     const t = `${fmtH(-diff)} Std über Tagessoll (${fmtH(dayTarget)} Std)`;
-    return { dot: "bg-rose-400", title: t, hint: t, tone: "text-[#c0564b]" };
+    return { dot: "bg-rose-400", title: t, hint: t, tone: "text-ink-c0564b" };
   }
   const todayCheck = dayCheck(selectedDate);
   const open = useMemo(
@@ -752,30 +753,35 @@ export function DayView({
         />
       )}
 
-      <section className="mb-5 rounded-2xl border border-[#dfeae5] bg-white p-3 shadow-[0_8px_28px_rgba(30,74,62,0.035)] sm:p-4">
+      <section className="mb-5 rounded-2xl border border-line-dfeae5 bg-surf-ffffff p-3 shadow-[0_8px_28px_rgba(30,74,62,0.035)] sm:p-4">
         <div className="flex items-center justify-between gap-3">
           <button
             aria-label="Vorherige Woche"
             onClick={() => setRefDate(addDays(week.monday, -7))}
-            className="flex size-9 items-center justify-center rounded-lg text-[#6e9188] hover:bg-[#edf7f3]"
+            className="flex size-9 items-center justify-center rounded-lg text-ink-6e9188 hover:bg-surf-edf7f3"
           >
             <ChevronLeft className="size-4" />
           </button>
-          <div className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto sm:justify-center">
+          <div className="grid min-w-0 flex-1 grid-cols-5 gap-1 sm:flex sm:justify-center sm:gap-1.5">
             {weekDays.map((day) => (
               <button
                 key={day.date}
                 onClick={() => setSelectedDate(day.date)}
-                className={`min-w-[72px] rounded-xl px-3 py-2 text-center transition ${
+                aria-label={`${day.short} ${fmtDayShort(day.date)}`}
+                aria-pressed={selectedDate === day.date}
+                className={`rounded-xl px-1 py-2 text-center transition sm:min-w-[72px] sm:px-3 ${
                   selectedDate === day.date
-                    ? "bg-[#234f45] text-white shadow-sm"
-                    : "text-[#718b84] hover:bg-[#eef7f3]"
+                    ? "bg-surf-234f45 text-white shadow-sm"
+                    : "text-ink-718b84 hover:bg-surf-eef7f3"
                 }`}
               >
-                <span className="block text-[10px] font-semibold uppercase tracking-[0.1em]">
+                <span className="block text-xs font-semibold uppercase tracking-[0.1em]">
                   {day.short}
                 </span>
-                <span className="mt-1 block text-[12px] font-medium">{fmtDayShort(day.date)}</span>
+                <span className="mt-1 block text-xs font-medium sm:text-[13px]">
+                  <span className="sm:hidden">{`${day.date.slice(8, 10)}.${day.date.slice(5, 7)}.`}</span>
+                  <span className="hidden sm:inline">{fmtDayShort(day.date)}</span>
+                </span>
                 <span
                   aria-hidden
                   title={dayCheck(day.date).title}
@@ -787,34 +793,34 @@ export function DayView({
           <button
             aria-label="Nächste Woche"
             onClick={() => setRefDate(addDays(week.monday, 7))}
-            className="flex size-9 items-center justify-center rounded-lg text-[#6e9188] hover:bg-[#edf7f3]"
+            className="flex size-9 items-center justify-center rounded-lg text-ink-6e9188 hover:bg-surf-edf7f3"
           >
             <ChevronRight className="size-4" />
           </button>
         </div>
-        <p className="mt-2 text-center text-[10px] text-[#99aaa5]">
+        <p className="mt-2 text-center text-xs text-ink-99aaa5">
           KW {isoWeekNumber(new Date(`${week.monday}T00:00:00`))} · Klicke einen Tag, um den Eintrag
           zu bearbeiten
         </p>
       </section>
 
       <section className="mb-5 grid gap-3 lg:grid-cols-[1.2fr_1fr_1fr]">
-        <div className="rounded-2xl border border-[#dfeae5] bg-[#eef8f4] p-4">
+        <div className="rounded-2xl border border-line-dfeae5 bg-surf-eef8f4 p-4">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#6b9a8e]">
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-6b9a8e">
                 Dein Ausbildungsprofil
               </p>
-              <p className="mt-1 text-[13px] font-semibold text-[#315b50]">
+              <p className="mt-1 text-[13px] font-semibold text-ink-315b50">
                 {profile?.traineeName || "Noch kein Name hinterlegt"} · {profile?.traineeBeruf}
               </p>
             </div>
-            <UserRound className="size-5 text-[#579183]" />
+            <UserRound className="size-5 text-ink-579183" />
           </div>
-          <p className="mt-2 text-[11px] text-[#78908a]">{profile?.companyName || "—"}</p>
+          <p className="mt-2 text-xs text-ink-78908a">{profile?.companyName || "—"}</p>
         </div>
-        <div className="rounded-2xl border border-[#dfeae5] bg-white p-4">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#9aaaA5]">
+        <div className="rounded-2xl border border-line-dfeae5 bg-surf-ffffff p-4">
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-9aaaa5">
             Heute erfasst als
           </p>
           <div className="relative mt-2">
@@ -822,149 +828,149 @@ export function DayView({
               value={dayType}
               onChange={(e) => setDayType(e.target.value as DayType)}
               disabled={!isOwner}
-              className="h-9 w-full appearance-none rounded-lg border border-[#dfeae5] bg-[#f7fbf9] px-3 pr-8 text-[12px] font-semibold text-[#39796b] outline-none focus:border-[#75ae9f] disabled:opacity-70"
+              className="h-9 w-full appearance-none rounded-lg border border-line-dfeae5 bg-surf-f7fbf9 px-3 pr-8 text-[13px] font-semibold text-ink-39796b outline-none focus:border-line-75ae9f disabled:opacity-70"
             >
               <option value="betrieb">Betrieb</option>
               <option value="berufsschule">Berufsschule</option>
               <option value="urlaub">Urlaub</option>
               <option value="krank">Krank</option>
             </select>
-            <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 size-3.5 -translate-y-1/2 text-[#9aaea8]" />
+            <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 size-3.5 -translate-y-1/2 text-ink-9aaea8" />
           </div>
         </div>
-        <div className="rounded-2xl border border-[#dfeae5] bg-white p-4">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#9aaaA5]">
+        <div className="rounded-2xl border border-line-dfeae5 bg-surf-ffffff p-4">
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-9aaaa5">
             Gesamt heute
           </p>
-          <p className="mt-2 text-[14px] font-semibold text-[#315b50]">
+          <p className="mt-2 text-[14px] font-semibold text-ink-315b50">
             {formatDuration(todayTotal) || "0 Min"}
           </p>
           {showTodayHint && (
-            <p className={`mt-1 text-[11px] font-medium ${todayCheck.tone}`}>{todayCheck.hint}</p>
+            <p className={`mt-1 text-xs font-medium ${todayCheck.tone}`}>{todayCheck.hint}</p>
           )}
         </div>
       </section>
 
       {isOwner && dayType !== "betrieb" && (
-        <section className="mb-5 rounded-2xl border border-[#dfeae5] bg-[#fbfdfc] p-4">
-          <p className="text-[12px] font-semibold text-[#31554c]">
+        <section className="mb-5 rounded-2xl border border-line-dfeae5 bg-surf-fbfdfc p-4">
+          <p className="text-[13px] font-semibold text-ink-31554c">
             Zeitraum als „
             {dayType === "berufsschule" && fach.trim()
               ? `${fach.trim()} – Berufsschule`
               : DAY_TYPE_LABELS[dayType]}
             “ eintragen
           </p>
-          <p className="mt-1 text-[11px] text-[#8a9d97]">
+          <p className="mt-1 text-xs text-ink-8a9d97">
             Legt für jeden Tag im Zeitraum automatisch einen Eintrag an – bestehende Einträge an
             diesen Tagen werden nicht überschrieben.
           </p>
           <div className="mt-3 flex flex-wrap items-end gap-3">
             {dayType === "berufsschule" && (
-              <label className="flex flex-col gap-1 text-[10px] font-medium text-[#8a9d97]">
+              <label className="flex flex-col gap-1 text-xs font-medium text-ink-8a9d97">
                 Fach
                 <input
                   type="text"
                   value={fach}
                   onChange={(e) => setFach(e.target.value)}
                   placeholder="z. B. Mathematik"
-                  className="h-9 w-40 rounded-lg border border-[#e4ece9] bg-white px-2.5 text-[12px] text-[#31554c] outline-none focus:border-[#75ae9f]"
+                  className="h-9 w-40 rounded-lg border border-line-e4ece9 bg-surf-ffffff px-2.5 text-[13px] text-ink-31554c outline-none focus:border-line-75ae9f"
                 />
               </label>
             )}
-            <label className="flex flex-col gap-1 text-[10px] font-medium text-[#8a9d97]">
+            <label className="flex flex-col gap-1 text-xs font-medium text-ink-8a9d97">
               Von
               <input
                 type="date"
                 value={rangeStart}
                 onChange={(e) => setRangeStart(e.target.value)}
-                className="h-9 rounded-lg border border-[#e4ece9] bg-white px-2.5 text-[12px] text-[#31554c] outline-none focus:border-[#75ae9f]"
+                className="h-9 rounded-lg border border-line-e4ece9 bg-surf-ffffff px-2.5 text-[13px] text-ink-31554c outline-none focus:border-line-75ae9f"
               />
             </label>
-            <label className="flex flex-col gap-1 text-[10px] font-medium text-[#8a9d97]">
+            <label className="flex flex-col gap-1 text-xs font-medium text-ink-8a9d97">
               Bis
               <input
                 type="date"
                 value={rangeEnd}
                 onChange={(e) => setRangeEnd(e.target.value)}
-                className="h-9 rounded-lg border border-[#e4ece9] bg-white px-2.5 text-[12px] text-[#31554c] outline-none focus:border-[#75ae9f]"
+                className="h-9 rounded-lg border border-line-e4ece9 bg-surf-ffffff px-2.5 text-[13px] text-ink-31554c outline-none focus:border-line-75ae9f"
               />
             </label>
             <button
               onClick={applyDayTypeToRange}
               disabled={blocking}
-              className="h-9 rounded-lg bg-[#28594d] px-4 text-[12px] font-semibold text-white transition hover:bg-[#1d493e] disabled:opacity-60"
+              className="h-9 rounded-lg bg-surf-28594d px-4 text-[13px] font-semibold text-white transition hover:bg-surf-1d493e disabled:opacity-60"
             >
               {blocking ? "Trägt ein …" : "Für Zeitraum übernehmen"}
             </button>
           </div>
-          {blockResult && <p className="mt-2.5 text-[11px] text-[#5c7c74]">{blockResult}</p>}
+          {blockResult && <p className="mt-2.5 text-xs text-ink-5c7c74">{blockResult}</p>}
         </section>
       )}
 
       {error && (
-        <div className="mb-5 rounded-xl border border-[#f0d3ce] bg-[#fdf3f1] px-4 py-3 text-[12px] text-[#a3493c]">
+        <div className="mb-5 rounded-xl border border-line-f0d3ce bg-surf-fdf3f1 px-4 py-3 text-[13px] text-ink-a3493c">
           {error}
         </div>
       )}
 
       <div className="mb-6 grid gap-4 md:grid-cols-[1fr_290px]">
-        <section className="rounded-2xl border border-[#dfeae5] bg-white p-5 shadow-[0_8px_28px_rgba(30,74,62,0.045)] sm:p-6">
+        <section className="rounded-2xl border border-line-dfeae5 bg-surf-ffffff p-5 shadow-[0_8px_28px_rgba(30,74,62,0.045)] sm:p-6">
           <div className="mb-6 flex items-start justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">
-                <CalendarDays className="size-[17px] text-[#4c8e80]" />
-                <h2 className="text-[15px] font-semibold text-[#244a41]">
+                <CalendarDays className="size-[17px] text-ink-4c8e80" />
+                <h2 className="text-[15px] font-semibold text-ink-244a41">
                   {fmtDayFull(selectedDate)}
                 </h2>
               </div>
             </div>
-            <span className="rounded-full bg-[#edf7f3] px-3 py-1.5 text-[11px] font-semibold text-[#438676]">
+            <span className="rounded-full bg-surf-edf7f3 px-3 py-1.5 text-xs font-semibold text-ink-438676">
               {dayEntries.length} {dayEntries.length === 1 ? "Eintrag" : "Einträge"}
             </span>
           </div>
 
-          <div className="hidden grid-cols-[1fr_150px_176px] gap-3 border-b border-[#edf1ef] px-1 pb-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#9aaaA5] sm:grid">
+          <div className="hidden grid-cols-[1fr_190px_176px] gap-3 border-b border-line-edf1ef px-1 pb-2 text-xs font-semibold uppercase tracking-[0.12em] text-ink-9aaaa5 sm:grid">
             <span>Tätigkeit</span>
             <span>Dauer</span>
             <span />
           </div>
 
           <div className="flex flex-col gap-3 pt-3">
-            {entries === null && <p className="text-[12px] text-[#93a19d]">Lädt …</p>}
+            {entries === null && <p className="text-[13px] text-ink-93a19d">Lädt …</p>}
             {entries !== null && dayEntries.length === 0 && (
-              <p className="text-[12px] text-[#93a19d]">
+              <p className="text-[13px] text-ink-93a19d">
                 Noch keine Einträge für diesen Tag – leg unten den ersten an.
               </p>
             )}
             {dayEntries.map((entry, index) => (
               <div
                 key={entry._key ?? entry.id}
-                className="group grid gap-2 rounded-xl border border-[#e6eeeb] bg-[#fcfefd] p-3 sm:grid-cols-[1fr_150px_176px] sm:items-center sm:gap-3 sm:border-0 sm:bg-transparent sm:p-1"
+                className="group grid gap-2 rounded-xl border border-line-e6eeeb bg-surf-fcfefd p-3 sm:grid-cols-[1fr_190px_176px] sm:items-start sm:gap-3 sm:border-0 sm:bg-transparent sm:p-1"
               >
                 <div className="relative">
-                  <label className="mb-1 block text-[10px] font-medium text-[#a0ada9] sm:sr-only">
+                  <label className="mb-1 block text-xs font-medium text-ink-a0ada9 sm:sr-only">
                     Tätigkeit {index + 1}
                   </label>
                   {(entry.Stichpunkte ?? "").startsWith("webuntis:") && (
                     <span
                       title="Automatisch aus WebUntis – passt sich bei Ausfall an, solange du den Eintrag nicht änderst."
-                      className="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 rounded bg-[#eef5f2] px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-[#6b9a8e] sm:block"
+                      className="pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 rounded bg-surf-eef5f2 px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-ink-6b9a8e sm:block"
                     >
                       WebUntis
                     </span>
                   )}
-                  <input
+                  <AutoTextarea
                     value={entry["Finale Version"]}
                     onChange={(e) => setLocal(entry.id, { "Finale Version": e.target.value })}
                     onBlur={(e) => persist(entry.id, { "Finale Version": e.target.value })}
                     placeholder="Was hast du heute gemacht?"
                     readOnly={!isOwner}
-                    className={`h-11 w-full rounded-lg border border-[#e4ece9] bg-white px-3 ${(entry.Stichpunkte ?? "").startsWith("webuntis:") ? "sm:pr-20" : ""} text-[13px] text-[#31554c] outline-none transition read-only:bg-[#f7fbf9] read-only:text-[#5c7c74] focus:border-[#75ae9f] focus:ring-2 focus:ring-[#dcedE8]`}
+                    className={`block min-h-11 w-full resize-none overflow-hidden rounded-lg border border-line-e4ece9 bg-surf-ffffff px-3 py-[10px] leading-6 ${(entry.Stichpunkte ?? "").startsWith("webuntis:") ? "sm:pr-20" : ""} text-[13px] text-ink-31554c outline-none transition read-only:bg-surf-f7fbf9 read-only:text-ink-5c7c74 focus:border-line-75ae9f focus:ring-2 focus:ring-line-dcede8`}
                   />
                 </div>
                 <div className="flex items-center gap-2">
                   <div className="relative flex-1">
-                    <Clock3 className="pointer-events-none absolute left-3 top-1/2 z-10 size-4 -translate-y-1/2 text-[#9aaea8]" />
+                    <Clock3 className="pointer-events-none absolute left-3 top-1/2 z-10 size-4 -translate-y-1/2 text-ink-9aaea8" />
                     <select
                       value={nearestQuarterHour(entry.Stunden)}
                       onChange={(e) => {
@@ -973,7 +979,7 @@ export function DayView({
                         persist(entry.id, { Stunden: hours });
                       }}
                       disabled={!isOwner}
-                      className="h-11 w-full appearance-none rounded-lg border border-[#e4ece9] bg-white pl-9 pr-2 text-[12px] text-[#31554c] outline-none transition focus:border-[#75ae9f] focus:ring-2 focus:ring-[#dcedE8] disabled:bg-[#f7fbf9]"
+                      className="h-11 w-full appearance-none rounded-lg border border-line-e4ece9 bg-surf-ffffff pl-9 pr-2 text-[13px] text-ink-31554c outline-none transition focus:border-line-75ae9f focus:ring-2 focus:ring-line-dcede8 disabled:bg-surf-f7fbf9"
                     >
                       {DURATION_OPTIONS.map((opt) => (
                         <option key={opt.hours} value={opt.hours}>
@@ -986,7 +992,7 @@ export function DayView({
                     <button
                       aria-label="Text mit KI verbessern"
                       onClick={() => improveText(entry.id, entry["Finale Version"])}
-                      className="flex size-10 shrink-0 items-center justify-center rounded-lg text-[#65a495] transition hover:bg-[#e8f4f0] hover:text-[#2d7769]"
+                      className="flex size-10 shrink-0 items-center justify-center rounded-lg text-ink-65a495 transition hover:bg-surf-e8f4f0 hover:text-ink-2d7769"
                     >
                       <Sparkles className="size-[17px]" />
                     </button>
@@ -999,7 +1005,7 @@ export function DayView({
                       title="Duplizieren"
                       disabled={entry.id < 0 || !entry["Finale Version"].trim()}
                       onClick={() => duplicateEntry(entry.id)}
-                      className="flex size-8 items-center justify-center rounded-lg text-[#9fb5ae] transition hover:bg-[#e8f4f0] hover:text-[#2d7769] disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent"
+                      className="flex size-10 items-center justify-center rounded-lg text-ink-9fb5ae transition hover:bg-surf-e8f4f0 hover:text-ink-2d7769 disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent sm:size-8"
                     >
                       <CopyIcon className="size-[15px]" />
                     </button>
@@ -1008,7 +1014,7 @@ export function DayView({
                       title="Als Textbaustein speichern"
                       disabled={!entry["Finale Version"].trim()}
                       onClick={() => saveAsBaustein(entry["Finale Version"])}
-                      className="flex size-8 items-center justify-center rounded-lg text-[#9fb5ae] transition hover:bg-[#e8f4f0] hover:text-[#2d7769] disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent"
+                      className="flex size-10 items-center justify-center rounded-lg text-ink-9fb5ae transition hover:bg-surf-e8f4f0 hover:text-ink-2d7769 disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent sm:size-8"
                     >
                       <BookmarkPlusIcon className="size-[15px]" />
                     </button>
@@ -1019,7 +1025,7 @@ export function DayView({
                           title="Nach oben"
                           disabled={index === 0 || entry.id < 0 || dayEntries[index - 1].id < 0}
                           onClick={() => moveEntry(entry.id, -1)}
-                          className="flex size-8 items-center justify-center rounded-lg text-[#9fb5ae] transition hover:bg-[#e8f4f0] hover:text-[#2d7769] disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent"
+                          className="flex size-10 items-center justify-center rounded-lg text-ink-9fb5ae transition hover:bg-surf-e8f4f0 hover:text-ink-2d7769 disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent sm:size-8"
                         >
                           <MoveUpIcon className="size-[16px]" />
                         </button>
@@ -1032,7 +1038,7 @@ export function DayView({
                             dayEntries[index + 1].id < 0
                           }
                           onClick={() => moveEntry(entry.id, 1)}
-                          className="flex size-8 items-center justify-center rounded-lg text-[#9fb5ae] transition hover:bg-[#e8f4f0] hover:text-[#2d7769] disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent"
+                          className="flex size-10 items-center justify-center rounded-lg text-ink-9fb5ae transition hover:bg-surf-e8f4f0 hover:text-ink-2d7769 disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent sm:size-8"
                         >
                           <MoveDownIcon className="size-[16px]" />
                         </button>
@@ -1041,7 +1047,7 @@ export function DayView({
                     <button
                       aria-label="Tätigkeit entfernen"
                       onClick={() => removeEntry(entry.id)}
-                      className="flex size-10 items-center justify-center justify-self-end rounded-lg text-[#b4c0bc] transition hover:bg-[#fff2f1] hover:text-[#c47770]"
+                      className="flex size-10 items-center justify-center justify-self-end rounded-lg text-ink-b4c0bc transition hover:bg-surf-fff2f1 hover:text-ink-c47770"
                     >
                       <Trash2 className="size-[16px]" />
                     </button>
@@ -1052,27 +1058,27 @@ export function DayView({
           </div>
 
           {isOwner && (
-            <div className="mt-5 flex flex-wrap items-center gap-1 border-t border-[#edf1ef] pt-4">
+            <div className="mt-5 flex flex-wrap items-center gap-1 border-t border-line-edf1ef pt-4">
               <button
                 onClick={addEntry}
-                className="flex items-center gap-2 rounded-lg px-2 py-2 text-[12px] font-semibold text-[#4c8e80] transition hover:bg-[#edf7f3]"
+                className="flex items-center gap-2 rounded-lg px-2 py-2 text-[13px] font-semibold text-ink-4c8e80 transition hover:bg-surf-edf7f3"
               >
                 <Plus className="size-4" /> Tätigkeit hinzufügen
               </button>
               <button
                 onClick={() => setShowBausteine((v) => !v)}
-                className="flex items-center gap-2 rounded-lg px-2 py-2 text-[12px] font-semibold text-[#4c8e80] transition hover:bg-[#edf7f3]"
+                className="flex items-center gap-2 rounded-lg px-2 py-2 text-[13px] font-semibold text-ink-4c8e80 transition hover:bg-surf-edf7f3"
               >
                 <LibraryIcon className="size-4" /> Textbausteine
               </button>
               <button
                 onClick={copyFromPreviousDay}
-                className="flex items-center gap-2 rounded-lg px-2 py-2 text-[12px] font-semibold text-[#4c8e80] transition hover:bg-[#edf7f3]"
+                className="flex items-center gap-2 rounded-lg px-2 py-2 text-[13px] font-semibold text-ink-4c8e80 transition hover:bg-surf-edf7f3"
               >
                 <HistoryIcon className="size-4" /> Vom letzten Arbeitstag übernehmen
               </button>
               {bausteineNote && (
-                <span className="px-2 text-[11px] text-[#5c7c74]">{bausteineNote}</span>
+                <span className="px-2 text-xs text-ink-5c7c74">{bausteineNote}</span>
               )}
               {showBausteine && (
                 <BausteinPanel
@@ -1086,9 +1092,9 @@ export function DayView({
           )}
         </section>
 
-        <section className="relative overflow-hidden rounded-2xl bg-[#234f45] p-6 text-white shadow-[0_10px_28px_rgba(35,79,69,0.16)]">
+        <section className="relative self-start overflow-hidden rounded-2xl bg-surf-234f45 p-6 text-white shadow-[0_10px_28px_rgba(35,79,69,0.16)]">
           <div className="absolute -right-10 -top-12 size-44 rounded-full border-[20px] border-white/5" />
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#acd4c8]">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-acd4c8">
             Wochenfortschritt
           </p>
           <div className="mt-5 flex items-center gap-5">
@@ -1098,25 +1104,25 @@ export function DayView({
                 background: `conic-gradient(#82c7b4 0deg ${percent * 3.6}deg, rgba(255,255,255,0.12) ${percent * 3.6}deg 360deg)`,
               }}
             >
-              <div className="flex size-[82px] flex-col items-center justify-center rounded-full bg-[#234f45]">
+              <div className="flex size-[82px] flex-col items-center justify-center rounded-full bg-surf-234f45">
                 <span className="text-[20px] font-semibold">
                   {weekHours.toLocaleString("de-DE", { maximumFractionDigits: 1 })}
                 </span>
-                <span className="text-[10px] text-[#acd4c8]">von {target} Std</span>
+                <span className="text-xs text-ink-acd4c8">von {target} Std</span>
               </div>
             </div>
             <div>
-              <p className="text-[12px] leading-5 text-[#c6dfd8]">
+              <p className="text-[13px] leading-5 text-ink-c6dfd8">
                 {remaining === 0 ? "Wochenziel erreicht!" : "Fast geschafft!"}
               </p>
-              <p className="mt-1 text-[11px] leading-4 text-[#9fc9bd]">
+              <p className="mt-1 text-xs leading-4 text-ink-9fc9bd">
                 {remaining === 0
                   ? "Alle Stunden für diese Woche erfasst."
                   : `Noch ${remaining} Stunden bis zum Wochenziel.`}
               </p>
             </div>
           </div>
-          <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-4 text-[11px] text-[#acd4c8]">
+          <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-4 text-xs text-ink-acd4c8">
             <span>{percent} % erfasst</span>
             <span>KW {isoWeekNumber(new Date(`${week.monday}T00:00:00`))}</span>
           </div>

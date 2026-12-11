@@ -8,12 +8,12 @@ import type { AuthMode } from "@/lib/authMode";
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#f5f9f7] px-4">
+    <main className="flex min-h-screen items-center justify-center bg-surf-f5f9f7 px-4">
       <div className="flex w-full max-w-sm flex-col items-center gap-4 text-center">
-        <div className="flex size-14 items-center justify-center rounded-2xl bg-[#234f45] text-white shadow-sm">
+        <div className="flex size-14 items-center justify-center rounded-2xl bg-surf-234f45 text-white shadow-sm">
           <GraduationCap className="size-7" strokeWidth={2.2} aria-hidden="true" />
         </div>
-        <h1 className="text-[18px] font-semibold text-[#173b34]">Ausbildungstagebuch</h1>
+        <h1 className="text-[18px] font-semibold text-ink-173b34">Ausbildungstagebuch</h1>
         {children}
       </div>
     </main>
@@ -36,22 +36,22 @@ function OidcLogin() {
     <Shell>
       {error ? (
         <>
-          <p className="text-[14px] font-semibold text-[#a3493c]" role="alert">
+          <p className="text-[14px] font-semibold text-ink-a3493c" role="alert">
             Kein Zugriff
           </p>
-          <p className="text-[13px] text-[#7c918c]">
+          <p className="text-[13px] text-ink-7c918c">
             Dieses Konto ist für das Ausbildungstagebuch nicht freigeschaltet. Bitte mit dem
             richtigen Konto anmelden (ggf. vorher beim Single-Sign-on-Anbieter abmelden).
           </p>
           <button
             onClick={() => signOut({ callbackUrl: "/login" })}
-            className="rounded-lg bg-[#28594d] px-4 py-2 text-[12px] font-semibold text-white hover:bg-[#1d493e]"
+            className="rounded-lg bg-surf-28594d px-4 py-2 text-[13px] font-semibold text-white hover:bg-surf-1d493e"
           >
             Erneut versuchen
           </button>
         </>
       ) : (
-        <p className="text-[13px] text-[#7c918c]">Weiterleitung zum Login …</p>
+        <p className="text-[13px] text-ink-7c918c">Weiterleitung zum Login …</p>
       )}
     </Shell>
   );
@@ -82,12 +82,12 @@ function LocalLogin() {
   }
 
   const field =
-    "h-11 w-full rounded-lg border border-[#e2ebe7] bg-white px-3 text-[14px] text-[#31554c] outline-none focus:border-[#75ae9f] focus:ring-2 focus:ring-[#dcede8]";
+    "h-11 w-full rounded-lg border border-line-e2ebe7 bg-surf-ffffff px-3 text-[14px] text-ink-31554c outline-none focus:border-line-75ae9f focus:ring-2 focus:ring-line-dcede8";
 
   return (
     <Shell>
       <form onSubmit={handleSubmit} className="flex w-full flex-col gap-3 text-left">
-        <label className="flex flex-col gap-1.5 text-[12px] font-semibold text-[#638078]">
+        <label className="flex flex-col gap-1.5 text-[13px] font-semibold text-ink-638078">
           E-Mail
           <input
             type="email"
@@ -98,7 +98,7 @@ function LocalLogin() {
             className={field}
           />
         </label>
-        <label className="flex flex-col gap-1.5 text-[12px] font-semibold text-[#638078]">
+        <label className="flex flex-col gap-1.5 text-[13px] font-semibold text-ink-638078">
           Passwort
           <input
             type="password"
@@ -110,14 +110,14 @@ function LocalLogin() {
           />
         </label>
         {error && (
-          <p className="text-[12px] text-[#a3493c]" role="alert">
+          <p className="text-[13px] text-ink-a3493c" role="alert">
             {error}
           </p>
         )}
         <button
           type="submit"
           disabled={busy}
-          className="mt-1 h-11 rounded-lg bg-[#28594d] text-[13px] font-semibold text-white hover:bg-[#1d493e] disabled:opacity-60"
+          className="mt-1 h-11 rounded-lg bg-surf-28594d text-[13px] font-semibold text-white hover:bg-surf-1d493e disabled:opacity-60"
         >
           {busy ? "Anmelden …" : "Anmelden"}
         </button>
@@ -128,7 +128,7 @@ function LocalLogin() {
 
 export function LoginView({ mode }: { mode: AuthMode }) {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#f5f9f7]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-surf-f5f9f7" />}>
       {mode === "oidc" ? <OidcLogin /> : <LocalLogin />}
     </Suspense>
   );

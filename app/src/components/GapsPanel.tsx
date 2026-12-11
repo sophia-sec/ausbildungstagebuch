@@ -20,12 +20,12 @@ export function GapsPanel({
   const hiddenCount = open.length - shown.length;
 
   return (
-    <section className="mb-5 rounded-2xl border border-[#f0d9c2] bg-[#fffaf3] p-4">
-      <p className="text-[12px] font-semibold text-[#a3703c]">
+    <section className="mb-5 rounded-2xl border border-line-f0d9c2 bg-surf-fffaf3 p-4">
+      <p className="text-[13px] font-semibold text-ink-a3703c">
         {open.length} offene{open.length === 1 ? "r" : ""} Werktag{open.length === 1 ? "" : "e"} bis
         gestern
       </p>
-      <p className="mt-1 text-[11px] text-[#a38a6d]">
+      <p className="mt-1 text-xs text-ink-a38a6d">
         Werktage (Mo–Fr, ohne gesetzliche Feiertage deines Bundeslands) ohne Eintrag oder mit
         Tätigkeiten ohne Dauer. Zum Nachtragen anklicken.
       </p>
@@ -35,10 +35,10 @@ export function GapsPanel({
             key={d.date}
             onClick={() => onJumpToDay(d.date)}
             title={d.status === "fehlt" ? "Kein Eintrag" : "Tätigkeit ohne Dauer"}
-            className={`rounded-full border px-2.5 py-1 text-[11px] font-medium hover:bg-[#fdf3ea] ${
+            className={`rounded-full border px-2.5 py-1 text-xs font-medium hover:bg-surf-fdf3ea ${
               d.status === "fehlt"
-                ? "border-[#f0d9c2] bg-white text-[#a3703c]"
-                : "border-dashed border-[#e3c9a6] bg-[#fffdf9] text-[#b38a57]"
+                ? "border-line-f0d9c2 bg-surf-ffffff text-ink-a3703c"
+                : "border-dashed border-line-e3c9a6 bg-surf-fffdf9 text-ink-b38a57"
             }`}
           >
             {fmtDayShort(d.date)}
@@ -47,7 +47,7 @@ export function GapsPanel({
         ))}
       </div>
       {hiddenCount > 0 && (
-        <p className="mt-2 text-[10px] text-[#b3987a]">
+        <p className="mt-2 text-xs text-ink-b3987a">
           + {hiddenCount} weitere offene Tage – nach dem Nachtragen erscheinen sie hier.
         </p>
       )}

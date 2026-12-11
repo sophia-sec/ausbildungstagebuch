@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSession } from "next-auth/react";
 import { type Profile } from "@/lib/profile";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { ViewId, Logo, Sidebar, MobileNav } from "@/components/Chrome";
 import { DayView } from "@/components/DayView";
 import { WeeksView } from "@/components/WeeksView";
@@ -48,7 +49,10 @@ export default function Page() {
   }, [active, profile, jumpToDate, isOwner, isReader]);
 
   return (
-    <div className="min-h-screen bg-[#f5f9f7] text-[#173b34]">
+    <div className="min-h-screen bg-surf-f5f9f7 text-ink-173b34">
+      <a href="#inhalt" className="skip-link">
+        Zum Inhalt springen
+      </a>
       <div className="flex min-h-screen">
         <Sidebar
           active={active}
@@ -56,9 +60,10 @@ export default function Page() {
           name={profile?.traineeName}
           isOwner={isOwner}
         />
-        <main className="min-w-0 flex-1">
-          <div className="border-b border-[#e3ebe7] bg-white/85 px-5 py-4 backdrop-blur lg:hidden">
+        <main id="inhalt" className="min-w-0 flex-1">
+          <div className="flex items-center justify-between border-b border-line-e3ebe7 bg-surf-ffffff/85 px-5 py-4 backdrop-blur lg:hidden">
             <Logo name={profile?.traineeName} />
+            <ThemeToggle className="flex size-11 items-center justify-center rounded-xl text-ink-5c7c74 [font-size:0] hover:bg-surf-eef5f2 [&>svg]:size-5" />
           </div>
           <div className="mx-auto max-w-[1120px] px-5 py-8 pb-24 sm:px-8 lg:px-12 lg:py-12 lg:pb-12">
             {view}
