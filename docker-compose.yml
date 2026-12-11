@@ -1,0 +1,103 @@
+# Ein einziger Service: SSO-Login (OpenID Connect, z. B. Authentik) laeuft
+# direkt in der Next.js-App via Auth.js. Der eine offene Endpunkt fuer
+# Automatisierungen (/api/weekly/pdf) prueft Basic-Auth selbst im Code (siehe
+# app/src/app/api/weekly/pdf/route.ts).
+# NocoDB, ein optionaler Workflow-Dienst (z. B. n8n) und der SSO-Provider sind
+# NICHT Teil dieses Stacks und laufen unabhaengig.
+#
+# Optional: Soll ein Reverse-Proxy/Tunnel in einem anderen Docker-Netzwerk die
+# App ueber den Containernamen "at_app" (Port 3000) erreichen, den
+# auskommentierten Netzwerk-Block unten aktivieren.
+name: ausbildungstagebuch
+
+services:
+  app:
+    build: ./app
+    container_name: at_app
+    restart: unless-stopped
+    environment:
+      NOCODB_BASE_URL: ${NOCODB_BASE_URL}
+      NC_API_TOKEN: ${NC_API_TOKEN}
+      TAGEBUCH_BASE_ID: ${TAGEBUCH_BASE_ID}
+      # Kopfzeile des A4-Wochenberichts
+      TRAINEE_NAME: ${TRAINEE_NAME}
+      TRAINEE_BERUF: ${TRAINEE_BERUF}
+      COMPANY_NAME: ${COMPANY_NAME}
+      AUSBILDUNGSJAHR: ${AUSBILDUNGSJAHR}
+      # Wo die vom Ausbildungsbetrieb unterschriebenen PDFs abgelegt werden
+      SIGNED_DOCS_DIR: /app/data/signed
+      # Basic-Auth NUR fuer /api/weekly/pdf (n8n-Zugriff)
+      BASIC_AUTH_USER: ${BASIC_AUTH_USER}
+      BASIC_AUTH_PASSWORD: ${BASIC_AUTH_PASSWORD}
+      # Auth.js / SSO-Login ueber Authentik
+      AUTH_SECRET: ${AUTH_SECRET}
+      AUTH_URL: ${AUTH_URL}
+      AUTH_TRUST_HOST: "true"
+      AUTH_AUTHENTIK_ID: ${AUTH_AUTHENTIK_ID}
+      AUTH_AUTHENTIK_SECRET: ${AUTH_AUTHENTIK_SECRET}
+      AUTH_AUTHENTIK_ISSUER: ${AUTH_AUTHENTIK_ISSUER}
+      # "Mit KI verbessern": ruft bevorzugt die lokale Ollama-Instanz auf dem
+      # Docker-Host direkt auf (siehe extra_hosts unten). OLLAMA_MODEL leer
+      # lassen, um stattdessen auf den n8n-Webhook zurueckzufallen; beides
+      # leer lassen, um den Sparkle-Button zu deaktivieren.
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL}
+      OLLAMA_TIMEOUT_MS: ${OLLAMA_TIMEOUT_MS:-45000}
+      N8N_IMPROVE_WEBHOOK_URL: ${N8N_IMPROVE_WEBHOOK_URL}
+      # WICHTIG: Docker setzt HOSTNAME sonst automatisch auf die Container-ID
+      # und ueberschreibt damit den Wert aus dem Dockerfile. Muss deshalb
+      # hier explizit gesetzt werden, damit Next.js auf allen Netzwerk-
+      # Interfaces lauscht (0.0.0.0), nicht nur auf dem des zuerst
+      # verbundenen Netzwerks.
+      HOSTNAME: "0.0.0.0"
+      # Wer sich einloggen darf: OWNER_EMAIL (du, darf bearbeiten) und
+      # READER_EMAILS (kommagetrennt, z.B. Ausbilder/in: lesen + freigeben).
+      # Alle anderen Authentik-Konten werden abgewiesen.
+      OWNER_EMAIL: ${OWNER_EMAIL}
+      READER_EMAILS: ${READER_EMAILS:-}
+      # Optional: n8n-Webhook, der bei Freigabe/Ablehnung einer Woche
+      # benachrichtigt wird (POST {"week","status","feedback"}).
+      N8N_NOTIFY_WEBHOOK_URL: ${N8N_NOTIFY_WEBHOOK_URL:-}
+      TZ: Europe/Berlin
+      # Berufsschule automatisch aus WebUntis (leer lassen = aus). Leere
+      # Schultage werden befuellt und bei Ausfall angepasst, siehe README.
+      WEBUNTIS_SERVER: ${WEBUNTIS_SERVER:-}
+      WEBUNTIS_SCHULE: ${WEBUNTIS_SCHULE:-}
+      WEBUNTIS_BENUTZER: ${WEBUNTIS_BENUTZER:-}
+      WEBUNTIS_PASSWORT: ${WEBUNTIS_PASSWORT:-}
+      WEBUNTIS_KLASSE: ${WEBUNTIS_KLASSE:-}
+      WEBUNTIS_FAECHER: ${WEBUNTIS_FAECHER:-}
+      WEBUNTIS_TAGE_ZURUECK: ${WEBUNTIS_TAGE_ZURUECK:-42}
+      WEBUNTIS_SYNC_STUNDEN: ${WEBUNTIS_SYNC_STUNDEN:-6}
+      WEBUNTIS_INHALTE: ${WEBUNTIS_INHALTE:-an}
+    volumes:
+      - at_signed_docs:/app/data/signed
+    # Haertung: keine Rechteausweitung im Container, keine Linux-Capabilities
+    # (Next.js auf Port 3000 braucht keine).
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    ports:
+      # Direkt erreichbar (z.B. zum lokalen Testen oder fuer Automatisierungen).
+      - "${PUBLISHED_PORT:-3000}:3000"
+    # networks:
+    #   - default
+    #   - proxy
+    # Noetig, damit der Container den Docker-Host unter
+    # "host.docker.internal" erreicht - fuer Ollama (OLLAMA_URL oben) und
+    # optional fuer NocoDB, falls es nur ueber den Host selbst erreichbar
+    # ist (dann in NOCODB_BASE_URL ebenfalls "host.docker.internal"
+    # verwenden statt einer festen IP).
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  at_signed_docs:
+    name: ausbildungstagebuch_signed_docs
+
+# networks:
+#   # Bereits vorhandenes, externes Netzwerk, in dem z. B. dein Reverse-Proxy
+#   # haengt (Name mit "docker network ls" pruefen).
+#   proxy:
+#     external: true

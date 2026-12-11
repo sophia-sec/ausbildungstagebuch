@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+node_modules/
+.next/
+*.tsbuildinfo
+__pycache__/
+*.pyc
+.venv/
+venv/
+data/
+*.bak
+*.bak*
+*.tar.gz
+backup_*
