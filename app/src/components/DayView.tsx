@@ -959,7 +959,7 @@ export function DayView({
                     onBlur={(e) => persist(entry.id, { "Finale Version": e.target.value })}
                     placeholder="Was hast du heute gemacht?"
                     readOnly={!isOwner}
-                    className={`h-11 w-full rounded-lg border border-[#e4ece9] bg-white px-3 ${(entry.Stichpunkte ?? "").startsWith("webuntis:") ? "sm:pr-20" : ""}text-[13px] text-[#31554c] outline-none transition read-only:bg-[#f7fbf9] read-only:text-[#5c7c74] focus:border-[#75ae9f] focus:ring-2 focus:ring-[#dcedE8]`}
+                    className={`h-11 w-full rounded-lg border border-[#e4ece9] bg-white px-3 ${(entry.Stichpunkte ?? "").startsWith("webuntis:") ? "sm:pr-20" : ""} text-[13px] text-[#31554c] outline-none transition read-only:bg-[#f7fbf9] read-only:text-[#5c7c74] focus:border-[#75ae9f] focus:ring-2 focus:ring-[#dcedE8]`}
                   />
                 </div>
                 <div className="flex items-center gap-2">

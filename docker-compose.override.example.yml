@@ -1,0 +1,22 @@
+# Beispiel für eine eigene, instanzspezifische Anpassung.
+#
+# Kopieren nach "docker-compose.override.yml" (wird von Docker Compose
+# automatisch geladen und ist per .gitignore vom Repository ausgeschlossen).
+# Dieses Beispiel bildet ein typisches Produktiv-Setup ab: feste
+# Container-Namen, die App hängt in einem bestehenden Docker-Netzwerk eines
+# Reverse-Proxys/Tunnels (z. B. cloudflared), NocoDB läuft separat.
+#
+# Alle Werte hier sind Platzhalter – an die eigene Umgebung anpassen.
+services:
+  app:
+    # Unter diesem Namen erreicht der Proxy/Tunnel die App (Port 3000 im Container).
+    container_name: at_app
+    networks:
+      - default
+      - proxy
+
+networks:
+  # Vorhandenes externes Netzwerk (Name mit "docker network ls" prüfen).
+  proxy:
+    external: true
+    name: <name-des-proxy-netzwerks>

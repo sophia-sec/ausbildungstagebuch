@@ -1,66 +1,59 @@
-# Ein einziger Service: SSO-Login (OpenID Connect, z. B. Authentik) laeuft
-# direkt in der Next.js-App via Auth.js. Der eine offene Endpunkt fuer
-# Automatisierungen (/api/weekly/pdf) prueft Basic-Auth selbst im Code (siehe
-# app/src/app/api/weekly/pdf/route.ts).
-# NocoDB, ein optionaler Workflow-Dienst (z. B. n8n) und der SSO-Provider sind
-# NICHT Teil dieses Stacks und laufen unabhaengig.
+# Ausbildungstagebuch – Docker-Compose-Stack
 #
-# Optional: Soll ein Reverse-Proxy/Tunnel in einem anderen Docker-Netzwerk die
-# App ueber den Containernamen "at_app" (Port 3000) erreichen, den
-# auskommentierten Netzwerk-Block unten aktivieren.
+# Standard (Schnellstart): App + mitgeliefertes NocoDB + Postgres.
+#   -> COMPOSE_PROFILES=bundled in .env (steht in .env.example), dann: docker compose up -d
+#
+# Eigene NocoDB-Instanz: COMPOSE_PROFILES leer lassen und NOCODB_BASE_URL,
+# NC_API_TOKEN und TAGEBUCH_BASE_ID in .env setzen. Dann startet nur die App.
+#
+# Alles Instanz-Spezifische (Container-Name, externe Docker-Netze, zusätzliche
+# Ports ...) gehört in docker-compose.override.yml (per .gitignore ausgeschlossen),
+# siehe docker-compose.override.example.yml.
 name: ausbildungstagebuch
 
 services:
   app:
     build: ./app
-    container_name: at_app
     restart: unless-stopped
+    depends_on:
+      nocodb:
+        condition: service_healthy
+        required: false
     environment:
-      NOCODB_BASE_URL: ${NOCODB_BASE_URL}
-      NC_API_TOKEN: ${NC_API_TOKEN}
-      TAGEBUCH_BASE_ID: ${TAGEBUCH_BASE_ID}
-      # Kopfzeile des A4-Wochenberichts
-      TRAINEE_NAME: ${TRAINEE_NAME}
-      TRAINEE_BERUF: ${TRAINEE_BERUF}
-      COMPANY_NAME: ${COMPANY_NAME}
-      AUSBILDUNGSJAHR: ${AUSBILDUNGSJAHR}
-      # Wo die vom Ausbildungsbetrieb unterschriebenen PDFs abgelegt werden
-      SIGNED_DOCS_DIR: /app/data/signed
-      # Basic-Auth NUR fuer /api/weekly/pdf (n8n-Zugriff)
-      BASIC_AUTH_USER: ${BASIC_AUTH_USER}
-      BASIC_AUTH_PASSWORD: ${BASIC_AUTH_PASSWORD}
-      # Auth.js / SSO-Login ueber Authentik
+      # --- NocoDB ---
+      NOCODB_BASE_URL: ${NOCODB_BASE_URL:-http://nocodb:8080}
+      NC_API_TOKEN: ${NC_API_TOKEN:-}
+      TAGEBUCH_BASE_ID: ${TAGEBUCH_BASE_ID:-}
+      NOCODB_ADMIN_EMAIL: ${NOCODB_ADMIN_EMAIL:-}
+      NOCODB_ADMIN_PASSWORD: ${NOCODB_ADMIN_PASSWORD:-}
+      # --- Vorbelegung der Einstellungen (später in der App änderbar) ---
+      TRAINEE_NAME: ${TRAINEE_NAME:-}
+      TRAINEE_BERUF: ${TRAINEE_BERUF:-Fachinformatiker/-in Systemintegration}
+      COMPANY_NAME: ${COMPANY_NAME:-}
+      AUSBILDUNGSJAHR: ${AUSBILDUNGSJAHR:-1}
+      AUSBILDUNGSBEGINN: ${AUSBILDUNGSBEGINN:-}
+      HOLIDAY_STATE: ${HOLIDAY_STATE:-BB}
+      # --- Anmeldung ---
+      AUTH_MODE: ${AUTH_MODE:-}
       AUTH_SECRET: ${AUTH_SECRET}
-      AUTH_URL: ${AUTH_URL}
+      AUTH_URL: ${AUTH_URL:-http://localhost:${PUBLISHED_PORT:-3000}}
       AUTH_TRUST_HOST: "true"
-      AUTH_AUTHENTIK_ID: ${AUTH_AUTHENTIK_ID}
-      AUTH_AUTHENTIK_SECRET: ${AUTH_AUTHENTIK_SECRET}
-      AUTH_AUTHENTIK_ISSUER: ${AUTH_AUTHENTIK_ISSUER}
-      # "Mit KI verbessern": ruft bevorzugt die lokale Ollama-Instanz auf dem
-      # Docker-Host direkt auf (siehe extra_hosts unten). OLLAMA_MODEL leer
-      # lassen, um stattdessen auf den n8n-Webhook zurueckzufallen; beides
-      # leer lassen, um den Sparkle-Button zu deaktivieren.
-      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
-      OLLAMA_MODEL: ${OLLAMA_MODEL}
-      OLLAMA_TIMEOUT_MS: ${OLLAMA_TIMEOUT_MS:-45000}
-      N8N_IMPROVE_WEBHOOK_URL: ${N8N_IMPROVE_WEBHOOK_URL}
-      # WICHTIG: Docker setzt HOSTNAME sonst automatisch auf die Container-ID
-      # und ueberschreibt damit den Wert aus dem Dockerfile. Muss deshalb
-      # hier explizit gesetzt werden, damit Next.js auf allen Netzwerk-
-      # Interfaces lauscht (0.0.0.0), nicht nur auf dem des zuerst
-      # verbundenen Netzwerks.
-      HOSTNAME: "0.0.0.0"
-      # Wer sich einloggen darf: OWNER_EMAIL (du, darf bearbeiten) und
-      # READER_EMAILS (kommagetrennt, z.B. Ausbilder/in: lesen + freigeben).
-      # Alle anderen Authentik-Konten werden abgewiesen.
       OWNER_EMAIL: ${OWNER_EMAIL}
+      OWNER_PASSWORD: ${OWNER_PASSWORD:-}
       READER_EMAILS: ${READER_EMAILS:-}
-      # Optional: n8n-Webhook, der bei Freigabe/Ablehnung einer Woche
-      # benachrichtigt wird (POST {"week","status","feedback"}).
+      READER_PASSWORD: ${READER_PASSWORD:-}
+      AUTH_AUTHENTIK_ID: ${AUTH_AUTHENTIK_ID:-}
+      AUTH_AUTHENTIK_SECRET: ${AUTH_AUTHENTIK_SECRET:-}
+      AUTH_AUTHENTIK_ISSUER: ${AUTH_AUTHENTIK_ISSUER:-}
+      # Basic-Auth nur für /api/weekly/pdf (Automatisierungen); leer = Endpunkt nur mit Login
+      BASIC_AUTH_USER: ${BASIC_AUTH_USER:-}
+      BASIC_AUTH_PASSWORD: ${BASIC_AUTH_PASSWORD:-}
+      # --- Optionale Integrationen ---
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-}
+      OLLAMA_TIMEOUT_MS: ${OLLAMA_TIMEOUT_MS:-45000}
+      N8N_IMPROVE_WEBHOOK_URL: ${N8N_IMPROVE_WEBHOOK_URL:-}
       N8N_NOTIFY_WEBHOOK_URL: ${N8N_NOTIFY_WEBHOOK_URL:-}
-      TZ: Europe/Berlin
-      # Berufsschule automatisch aus WebUntis (leer lassen = aus). Leere
-      # Schultage werden befuellt und bei Ausfall angepasst, siehe README.
       WEBUNTIS_SERVER: ${WEBUNTIS_SERVER:-}
       WEBUNTIS_SCHULE: ${WEBUNTIS_SCHULE:-}
       WEBUNTIS_BENUTZER: ${WEBUNTIS_BENUTZER:-}
@@ -70,34 +63,75 @@ services:
       WEBUNTIS_TAGE_ZURUECK: ${WEBUNTIS_TAGE_ZURUECK:-42}
       WEBUNTIS_SYNC_STUNDEN: ${WEBUNTIS_SYNC_STUNDEN:-6}
       WEBUNTIS_INHALTE: ${WEBUNTIS_INHALTE:-an}
+      # --- Laufzeit ---
+      SIGNED_DOCS_DIR: /app/data/signed
+      TZ: ${TZ:-Europe/Berlin}
+      # Docker setzt HOSTNAME sonst auf die Container-ID; Next.js muss auf 0.0.0.0 lauschen.
+      HOSTNAME: "0.0.0.0"
     volumes:
-      - at_signed_docs:/app/data/signed
-    # Haertung: keine Rechteausweitung im Container, keine Linux-Capabilities
-    # (Next.js auf Port 3000 braucht keine).
+      - signed_docs:/app/data/signed
+    ports:
+      - "${PUBLISHED_PORT:-3000}:3000"
+    # Härtung: keine Rechteausweitung, keine Linux-Capabilities (Port 3000 braucht keine).
     security_opt:
       - no-new-privileges:true
     cap_drop:
       - ALL
-    ports:
-      # Direkt erreichbar (z.B. zum lokalen Testen oder fuer Automatisierungen).
-      - "${PUBLISHED_PORT:-3000}:3000"
-    # networks:
-    #   - default
-    #   - proxy
-    # Noetig, damit der Container den Docker-Host unter
-    # "host.docker.internal" erreicht - fuer Ollama (OLLAMA_URL oben) und
-    # optional fuer NocoDB, falls es nur ueber den Host selbst erreichbar
-    # ist (dann in NOCODB_BASE_URL ebenfalls "host.docker.internal"
-    # verwenden statt einer festen IP).
+    # Erlaubt Zugriff auf Dienste des Docker-Hosts (z. B. Ollama) über host.docker.internal.
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+
+  nocodb:
+    profiles: [bundled]
+    image: nocodb/nocodb:${NOCODB_IMAGE_TAG:-2026.11.0}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NC_DB: "pg://db:5432?u=nocodb&p=${POSTGRES_PASSWORD:-}&d=nocodb"
+      NC_AUTH_JWT_SECRET: ${NC_AUTH_JWT_SECRET:-}
+      NC_ADMIN_EMAIL: ${NOCODB_ADMIN_EMAIL:-}
+      NC_ADMIN_PASSWORD: ${NOCODB_ADMIN_PASSWORD:-}
+      NC_DISABLE_TELE: "true"
+    volumes:
+      - nocodb_data:/usr/app/data
+    ports:
+      # Nur lokal erreichbar (Admin-Oberfläche von NocoDB); für Zugriff von außen bewusst nicht offen.
+      - "127.0.0.1:${NOCODB_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/api/v1/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  db:
+    profiles: [bundled]
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: nocodb
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      POSTGRES_DB: nocodb
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nocodb -d nocodb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
 volumes:
-  at_signed_docs:
-    name: ausbildungstagebuch_signed_docs
-
-# networks:
-#   # Bereits vorhandenes, externes Netzwerk, in dem z. B. dein Reverse-Proxy
-#   # haengt (Name mit "docker network ls" pruefen).
-#   proxy:
-#     external: true
+  # Der Name ist bewusst fest, damit bestehende Installationen ihr Volumen mit den
+  # unterschriebenen PDFs weiter nutzen. Über SIGNED_DOCS_VOLUME änderbar.
+  signed_docs:
+    name: ${SIGNED_DOCS_VOLUME:-ausbildungstagebuch_signed_docs}
+  nocodb_data:
+  db_data:

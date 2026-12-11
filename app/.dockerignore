@@ -1,6 +1,10 @@
 node_modules
 .next
 .git
+tests
+coverage
 npm-debug.log
 Dockerfile
 .dockerignore
+.env*
+*.md

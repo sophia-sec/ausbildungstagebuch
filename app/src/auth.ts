@@ -1,4 +1,4 @@
-import { createHash, timingSafeEqual } from "node:crypto";
+import { createHash, timingSafeEqual } from "crypto";
 import NextAuth from "next-auth";
 import Authentik from "next-auth/providers/authentik";
 import Credentials from "next-auth/providers/credentials";

@@ -13,6 +13,17 @@ import { PublicError } from "@/lib/validate";
 // urspruenglichen Handeingabe/dem Python-Skript), werden aber von der
 // aktuellen Oberflaeche nicht mehr bearbeitet - deshalb hier nicht mehr
 // hart verlangt, damit die Tabellenerkennung nicht unnoetig zerbrechlich ist.
+const WORKFLOW_STATUS_OPTIONS = [
+  "neu",
+  "generiert",
+  "wartet_auf_prüfung",
+  "freigegeben",
+  "überarbeitet",
+  "urlaub",
+  "krank",
+  "berufsschule",
+];
+
 const REQUIRED_COLUMNS = ["Datum", "Finale Version", "Workflow-Status"] as const;
 
 // Einfacher In-Memory-Cache fuer die aufgeloeste Tabellen-ID (pro Serverprozess).
@@ -23,7 +34,7 @@ let reihenfolgeAvailable = false;
 
 /**
  * Findet die Tabelle in TAGEBUCH_BASE_ID, deren Spalten REQUIRED_COLUMNS
- * enthaelt - genau wie find_table_id() im urspruenglichen Python-Skript.
+ * enthaelt, und legt sie in einer frischen Base automatisch an.
  */
 async function findTableId(): Promise<string> {
   if (cachedTableId) return cachedTableId;
@@ -41,9 +52,31 @@ async function findTableId(): Promise<string> {
     }
   }
 
-  throw new PublicError(
-    `Konnte keine Tabelle mit den erwarteten Spalten finden: ${REQUIRED_COLUMNS.join(", ")}`,
-  );
+  // Frische NocoDB-Base: Tabelle automatisch anlegen.
+  const res = await ncFetch(`${config.baseUrl}/api/v2/meta/bases/${config.baseId}/tables`, {
+    method: "POST",
+    headers: ncHeaders(config.apiToken),
+    body: JSON.stringify({
+      table_name: "Tagebuch",
+      title: "Tagebuch",
+      columns: [
+        { title: "Datum", uidt: "Date" },
+        { title: "Stichpunkte", uidt: "LongText" },
+        { title: "Finale Version", uidt: "LongText" },
+        {
+          title: "Workflow-Status",
+          uidt: "SingleSelect",
+          colOptions: { options: WORKFLOW_STATUS_OPTIONS.map((title) => ({ title })) },
+        },
+        { title: "Häkchen", uidt: "Checkbox" },
+        { title: "Stunden", uidt: "Decimal" },
+        { title: "Reihenfolge", uidt: "Number" },
+      ],
+    }),
+  });
+  const created = (await res.json()) as { id: string };
+  cachedTableId = created.id;
+  return created.id;
 }
 
 /**

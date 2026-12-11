@@ -13,3 +13,5 @@ data/
 *.bak*
 *.tar.gz
 backup_*
+docker-compose.override.yml
+*.local
