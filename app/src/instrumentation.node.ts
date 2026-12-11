@@ -3,6 +3,8 @@ export async function registerNode() {
   try {
     const { ensureNocoCredentials } = await import("@/lib/bootstrap");
     const state = await ensureNocoCredentials();
+    if (state === "restored")
+      console.log("[startup] NocoDB-Zugang aus dem Datenvolumen übernommen.");
     if (state === "bootstrapped")
       console.log("[startup] NocoDB-Base und API-Token automatisch eingerichtet.");
   } catch (err) {

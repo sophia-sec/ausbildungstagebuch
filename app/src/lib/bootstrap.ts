@@ -96,7 +96,9 @@ async function createStored(baseUrl: string, email: string, password: string): P
 }
 
 /** Setzt NC_API_TOKEN/TAGEBUCH_BASE_ID im Prozess, falls sie fehlen und ein Admin-Login vorliegt. */
-export async function ensureNocoCredentials(): Promise<"configured" | "bootstrapped" | "skipped"> {
+export async function ensureNocoCredentials(): Promise<
+  "configured" | "bootstrapped" | "restored" | "skipped"
+> {
   if (process.env.NC_API_TOKEN && process.env.TAGEBUCH_BASE_ID) return "configured";
 
   const baseUrl = process.env.NOCODB_BASE_URL?.replace(/\/+$/, "");
@@ -114,7 +116,9 @@ export async function ensureNocoCredentials(): Promise<"configured" | "bootstrap
     stored = null;
   }
 
+  let created = false;
   if (!stored) {
+    created = true;
     stored = await createStored(baseUrl, email, password);
     try {
       const file = stateFile();
@@ -130,5 +134,5 @@ export async function ensureNocoCredentials(): Promise<"configured" | "bootstrap
 
   process.env.NC_API_TOKEN = stored.token;
   process.env.TAGEBUCH_BASE_ID = stored.baseId;
-  return "bootstrapped";
+  return created ? "bootstrapped" : "restored";
 }
