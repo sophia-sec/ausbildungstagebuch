@@ -1,6 +1,18 @@
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
 
+  try {
+    const { ensureNocoCredentials } = await import("@/lib/bootstrap");
+    const state = await ensureNocoCredentials();
+    if (state === "bootstrapped")
+      console.log("[startup] NocoDB-Base und API-Token automatisch eingerichtet.");
+  } catch (err) {
+    console.error(
+      "[startup] Automatische NocoDB-Einrichtung fehlgeschlagen:",
+      err instanceof Error ? err.message : err,
+    );
+  }
+
   const { ensureTagebuchSchemaReady } = await import("@/lib/nocodb");
   const { getProfile } = await import("@/lib/profile");
   const { ensureReviewTable } = await import("@/lib/weeklyReview");
