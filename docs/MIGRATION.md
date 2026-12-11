@@ -71,7 +71,7 @@ Platzhalter: `<ALT>` = bisheriges Projektverzeichnis mit `docker-compose.yml` un
    ```
 
    In `docker-compose.override.yml` den Netzwerknamen eintragen (`docker network ls` – bisher das
-   externe Netzwerk, in dem dein Tunnel/Reverse-Proxy hängt, z. B. `nextcloud`) und den Container-Namen
+   externe Netzwerk, in dem dein Tunnel/Reverse-Proxy hängt,) und den Container-Namen
    `at_app` stehen lassen, wenn dein Tunnel die App darüber erreicht:
 
    ```yaml
@@ -82,7 +82,7 @@ Platzhalter: `<ALT>` = bisheriges Projektverzeichnis mit `docker-compose.yml` un
    networks:
      proxy:
        external: true
-       name: nextcloud      # ← dein bisheriges Netzwerk
+       name: <dein-netzwerk>   # ← dein bisheriges Netzwerk
    ```
 
 4. **Konfiguration prüfen** (ändert nichts, zeigt die zusammengeführte Konfiguration)
