@@ -41,7 +41,7 @@ export function isoWeekNumber(date: Date): number {
  */
 export function nachweisNummer(
   week: WeekRange,
-  ausbildungsbeginn: string | null | undefined
+  ausbildungsbeginn: string | null | undefined,
 ): number | null {
   if (!ausbildungsbeginn || !/^\d{4}-\d{2}-\d{2}$/.test(ausbildungsbeginn)) return null;
   const start = new Date(`${ausbildungsbeginn}T00:00:00`);

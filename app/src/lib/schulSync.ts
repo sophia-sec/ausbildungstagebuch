@@ -49,7 +49,9 @@ function subjectName(s: { name: string; longname: string }, map: Record<string, 
 }
 
 function joinAnd(items: string[]): string {
-  return items.length <= 1 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} und ${items.at(-1)}`;
+  return items.length <= 1
+    ? (items[0] ?? "")
+    : `${items.slice(0, -1).join(", ")} und ${items.at(-1)}`;
 }
 
 /** Unterrichtszeit in Stunden (ueberlappende Bloecke nur einmal gezaehlt), auf 15 Min gerundet. */
@@ -79,7 +81,9 @@ interface DayPlan {
 function planDay(lessons: Lesson[], map: Record<string, string>): DayPlan | null {
   const held = lessons.filter((l) => !l.cancelled).sort((a, b) => a.start - b.start);
   if (held.length === 0) return null;
-  const names = (ls: Lesson[]) => [...new Set(ls.flatMap((l) => l.subjects.map((s) => subjectName(s, map))).filter(Boolean))];
+  const names = (ls: Lesson[]) => [
+    ...new Set(ls.flatMap((l) => l.subjects.map((s) => subjectName(s, map))).filter(Boolean)),
+  ];
 
   // Fach -> Themen (Lehrstoff) in Stundenreihenfolge, ohne Dopplungen.
   const topics = new Map<string, string[]>();
@@ -91,7 +95,9 @@ function planDay(lessons: Lesson[], map: Record<string, string>): DayPlan | null
     }
   }
   const heldNames = [...topics.keys()];
-  const parts = heldNames.map((n) => (topics.get(n)!.length ? `${n} (${topics.get(n)!.join("; ")})` : n));
+  const parts = heldNames.map((n) =>
+    topics.get(n)!.length ? `${n} (${topics.get(n)!.join("; ")})` : n,
+  );
   const dropped = names(lessons.filter((l) => l.cancelled)).filter((n) => !heldNames.includes(n));
   let text =
     `Berufsschule: ${parts.length ? joinAnd(parts) : "Unterricht"}` +
@@ -120,7 +126,10 @@ function signature(text: string, hours: number): string {
 /** Automatisch angelegt UND seitdem nicht von Hand geaendert? */
 function isUntouchedAuto(e: DiaryEntry): boolean {
   const s = e.Stichpunkte ?? "";
-  return s.startsWith(MARKER) && s.slice(MARKER.length) === signature(e["Finale Version"], e.Stunden || 0);
+  return (
+    s.startsWith(MARKER) &&
+    s.slice(MARKER.length) === signature(e["Finale Version"], e.Stunden || 0)
+  );
 }
 
 /** Lokales Datum (Container-Zeitzone Europe/Berlin), nicht UTC. */
@@ -170,7 +179,8 @@ export function runSchoolSync(): Promise<SyncStatus> {
 async function doSync(): Promise<SyncStatus> {
   const config = getWebUntisConfig();
   if (!config) {
-    status.error = "WebUntis ist nicht konfiguriert (WEBUNTIS_SERVER/SCHULE/BENUTZER/PASSWORT in .env).";
+    status.error =
+      "WebUntis ist nicht konfiguriert (WEBUNTIS_SERVER/SCHULE/BENUTZER/PASSWORT in .env).";
     return getSyncStatus();
   }
 
@@ -194,17 +204,23 @@ async function doSync(): Promise<SyncStatus> {
     // betrifft dann nur diese Woche - deren Tage werden nicht angefasst.
     const lessonsByDate = new Map<string, Lesson[]>();
     const fetchedDates = new Set<string>();
-    for (let monday = getWeekRange(new Date(`${from}T00:00:00`)).monday; monday <= today; monday = addDays(monday, 7)) {
+    for (
+      let monday = getWeekRange(new Date(`${from}T00:00:00`)).monday;
+      monday <= today;
+      monday = addDays(monday, 7)
+    ) {
       const friday = addDays(monday, 4);
       try {
         const lessons = await session.timetable(monday, friday);
         for (let d = monday; d <= friday; d = addDays(d, 1)) fetchedDates.add(d);
-        for (const l of lessons) lessonsByDate.set(l.date, [...(lessonsByDate.get(l.date) ?? []), l]);
+        for (const l of lessons)
+          lessonsByDate.set(l.date, [...(lessonsByDate.get(l.date) ?? []), l]);
       } catch (err) {
         weekErrors.push(`${monday}: ${err instanceof Error ? err.message : String(err)}`);
       }
     }
-    if (fetchedDates.size === 0) throw new WebUntisError(weekErrors[0] ?? "WebUntis lieferte keine Daten.");
+    if (fetchedDates.size === 0)
+      throw new WebUntisError(weekErrors[0] ?? "WebUntis lieferte keine Daten.");
 
     // Lehrstoff nur fuer den abgeglichenen Zeitraum holen (abschaltbar per WEBUNTIS_INHALTE=aus).
     let topicNote = "";
@@ -272,14 +288,19 @@ async function doSync(): Promise<SyncStatus> {
     }
 
     status.lastSuccess = new Date().toISOString();
-    status.error = weekErrors.length ? `Einzelne Wochen übersprungen: ${weekErrors.join(" · ")}` : null;
+    status.error = weekErrors.length
+      ? `Einzelne Wochen übersprungen: ${weekErrors.join(" · ")}`
+      : null;
     status.summary =
       `${created} angelegt, ${updated} angepasst, ${removed} entfernt` +
       ` (Zeitraum ${from} bis ${today}).` +
       topicNote;
     console.log(`[webuntis] Abgleich OK: ${status.summary}`);
   } catch (err) {
-    status.error = err instanceof WebUntisError ? err.message : "Abgleich fehlgeschlagen – Details im Server-Log.";
+    status.error =
+      err instanceof WebUntisError
+        ? err.message
+        : "Abgleich fehlgeschlagen – Details im Server-Log.";
     console.error("[webuntis] Abgleich fehlgeschlagen:", err);
   } finally {
     await session.logout();

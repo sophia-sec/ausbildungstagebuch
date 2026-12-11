@@ -36,7 +36,13 @@ export function getWebUntisConfig(): WebUntisConfig | null {
   const baseUrl = (/^https?:\/\//.test(server) ? server : `https://${server}`)
     .replace(/\/+$/, "")
     .replace(/\/WebUntis.*$/i, "");
-  return { baseUrl, school, user, password, klasse: process.env.WEBUNTIS_KLASSE?.trim() || undefined };
+  return {
+    baseUrl,
+    school,
+    user,
+    password,
+    klasse: process.env.WEBUNTIS_KLASSE?.trim() || undefined,
+  };
 }
 
 const toUntisDate = (iso: string) => Number(iso.replaceAll("-", ""));
@@ -97,7 +103,10 @@ export class WebUntisSession {
 
   private async rpc<T>(method: string, params: unknown): Promise<T> {
     const url = `${this.config.baseUrl}/WebUntis/jsonrpc.do?school=${encodeURIComponent(this.config.school)}`;
-    const headers: Record<string, string> = { "Content-Type": "application/json", Accept: "application/json" };
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    };
     if (this.sessionId) headers.Cookie = `JSESSIONID=${this.sessionId}`;
 
     let lastErr: unknown;
@@ -112,9 +121,16 @@ export class WebUntisSession {
           cache: "no-store",
         });
         if (res.status >= 500) throw new Error(`HTTP ${res.status}`);
-        if (!res.ok) throw new WebUntisError(`WebUntis antwortete mit HTTP ${res.status} – Server/Schulname prüfen.`);
-        const data = (await res.json()) as { result?: T; error?: { code?: number; message?: string } };
-        if (data.error) throw new WebUntisError(explain(data.error.code, data.error.message ?? "unbekannt"));
+        if (!res.ok)
+          throw new WebUntisError(
+            `WebUntis antwortete mit HTTP ${res.status} – Server/Schulname prüfen.`,
+          );
+        const data = (await res.json()) as {
+          result?: T;
+          error?: { code?: number; message?: string };
+        };
+        if (data.error)
+          throw new WebUntisError(explain(data.error.code, data.error.message ?? "unbekannt"));
         return data.result as T;
       } catch (err) {
         if (err instanceof WebUntisError) throw err;
@@ -123,15 +139,21 @@ export class WebUntisSession {
       }
     }
     throw new WebUntisError(
-      `WebUntis nicht erreichbar (${lastErr instanceof Error ? lastErr.message : String(lastErr)}).`
+      `WebUntis nicht erreichbar (${lastErr instanceof Error ? lastErr.message : String(lastErr)}).`,
     );
   }
 
   async login(): Promise<void> {
-    const r = await this.rpc<{ sessionId: string; personType?: number; personId?: number; klasseId?: number }>(
-      "authenticate",
-      { user: this.config.user, password: this.config.password, client: "ausbildungstagebuch" }
-    );
+    const r = await this.rpc<{
+      sessionId: string;
+      personType?: number;
+      personId?: number;
+      klasseId?: number;
+    }>("authenticate", {
+      user: this.config.user,
+      password: this.config.password,
+      client: "ausbildungstagebuch",
+    });
     this.sessionId = r.sessionId;
 
     if (this.config.klasse) {
@@ -144,7 +166,9 @@ export class WebUntisSession {
     } else if (r.klasseId) {
       this.element = { id: r.klasseId, type: 1 };
     } else {
-      throw new WebUntisError("WebUntis: Konto ohne eigenen Stundenplan – bitte WEBUNTIS_KLASSE in .env setzen.");
+      throw new WebUntisError(
+        "WebUntis: Konto ohne eigenen Stundenplan – bitte WEBUNTIS_KLASSE in .env setzen.",
+      );
     }
   }
 
@@ -166,16 +190,18 @@ export class WebUntisSession {
         subjectFields: ["name", "longname"],
       },
     });
-    return raw
-      // Nur echter Unterricht und Pruefungen - keine Sprechstunden/Bereitschaften/Pausenaufsichten.
-      .filter((l) => !l.lstype || l.lstype === "ls" || l.lstype === "ex")
-      .map((l) => ({
-        date: fromUntisDate(l.date),
-        start: toMinutes(l.startTime),
-        end: toMinutes(l.endTime),
-        subjects: (l.su ?? []).map((s) => ({ name: s.name ?? "", longname: s.longname ?? "" })),
-        cancelled: l.code === "cancelled",
-      }));
+    return (
+      raw
+        // Nur echter Unterricht und Pruefungen - keine Sprechstunden/Bereitschaften/Pausenaufsichten.
+        .filter((l) => !l.lstype || l.lstype === "ls" || l.lstype === "ex")
+        .map((l) => ({
+          date: fromUntisDate(l.date),
+          start: toMinutes(l.startTime),
+          end: toMinutes(l.endTime),
+          subjects: (l.su ?? []).map((s) => ({ name: s.name ?? "", longname: s.longname ?? "" })),
+          cancelled: l.code === "cancelled",
+        }))
+    );
   }
 
   /**
@@ -203,10 +229,11 @@ export class WebUntisSession {
             failures += 1;
             if (failures === 1) console.warn("[webuntis] Lehrstoff nicht abrufbar:", err);
           }
-        })
+        }),
       );
       // Geht schon die erste Runde komplett schief, gibt es den Endpunkt hier nicht.
-      if (i === 0 && failures > 0 && found === 0 && failures >= Math.min(3, held.length)) return null;
+      if (i === 0 && failures > 0 && found === 0 && failures >= Math.min(3, held.length))
+        return null;
     }
     return found;
   }
@@ -239,18 +266,31 @@ export class WebUntisSession {
       endDateTime: `${l.date}T${hhmm(l.end)}`,
       homeworkOption: "DUE",
     });
-    const res = await fetch(`${this.config.baseUrl}/WebUntis/api/rest/view/v2/calendar-entry/detail?${q}`, {
-      headers: { Authorization: `Bearer ${this.bearer}`, Accept: "application/json" },
-      signal: AbortSignal.timeout(15_000),
-      cache: "no-store",
-    });
+    const res = await fetch(
+      `${this.config.baseUrl}/WebUntis/api/rest/view/v2/calendar-entry/detail?${q}`,
+      {
+        headers: { Authorization: `Bearer ${this.bearer}`, Accept: "application/json" },
+        signal: AbortSignal.timeout(15_000),
+        cache: "no-store",
+      },
+    );
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = (await res.json()) as { calendarEntries?: unknown[] };
     // Bei parallelen Gruppen kommen mehrere Eintraege - bevorzugt den zum eigenen Fach.
     const entries = Array.isArray(data.calendarEntries) ? data.calendarEntries : [data];
     const subject = l.subjects[0]?.name.toLowerCase();
-    const own = entries.filter((e) => JSON.stringify((e as { subject?: unknown }).subject ?? "").toLowerCase().includes(`"${subject}"`));
-    const topics = [...new Set(findTopics(own.length ? own : entries).map(cleanTopic).filter(Boolean))];
+    const own = entries.filter((e) =>
+      JSON.stringify((e as { subject?: unknown }).subject ?? "")
+        .toLowerCase()
+        .includes(`"${subject}"`),
+    );
+    const topics = [
+      ...new Set(
+        findTopics(own.length ? own : entries)
+          .map(cleanTopic)
+          .filter(Boolean),
+      ),
+    ];
     return topics.length ? topics.join("; ") : null;
   }
 

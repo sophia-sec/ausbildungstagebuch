@@ -78,7 +78,7 @@ async function findRecord(tableId: string, week: string): Promise<ReviewRecord |
   const where = encodeURIComponent(`(Woche,eq,${week})`);
   const res = await ncFetch(
     `${config.baseUrl}/api/v2/tables/${tableId}/records?where=${where}&limit=1`,
-    { headers: ncHeaders(config.apiToken) }
+    { headers: ncHeaders(config.apiToken) },
   );
   const data = (await res.json()) as { list: ReviewRecord[] };
   return data.list[0] ?? null;
@@ -98,13 +98,18 @@ export async function getReview(week: string): Promise<WeeklyReview> {
 export async function setReview(
   week: string,
   status: ReviewStatus,
-  feedback: string
+  feedback: string,
 ): Promise<WeeklyReview> {
   const config = getNocoConfig();
   const tableId = await ensureReviewTable();
   const existing = await findRecord(tableId, week);
   const headers = ncHeaders(config.apiToken);
-  const fields = { Woche: week, Status: status, Feedback: feedback, Zeitpunkt: new Date().toISOString() };
+  const fields = {
+    Woche: week,
+    Status: status,
+    Feedback: feedback,
+    Zeitpunkt: new Date().toISOString(),
+  };
 
   if (existing) {
     await ncFetch(`${config.baseUrl}/api/v2/tables/${tableId}/records`, {
@@ -133,7 +138,7 @@ export async function listReviews(): Promise<WeeklyReview[]> {
   for (let offset = 0; offset < 10_000; offset += limit) {
     const res = await ncFetch(
       `${config.baseUrl}/api/v2/tables/${tableId}/records?limit=${limit}&offset=${offset}`,
-      { headers }
+      { headers },
     );
     const data = (await res.json()) as { list: ReviewRecord[] };
     out.push(...data.list.filter((r) => r.Woche).map((r) => toReview(r, r.Woche)));

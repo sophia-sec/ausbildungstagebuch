@@ -98,7 +98,8 @@ export function parseEntryFields(body: unknown): EntryResult {
     out["Workflow-Status"] = status;
   }
   if ("Häkchen" in b) {
-    if (typeof b.Häkchen !== "boolean") return { ok: false, error: "Feld 'Häkchen' muss true/false sein." };
+    if (typeof b.Häkchen !== "boolean")
+      return { ok: false, error: "Feld 'Häkchen' muss true/false sein." };
     out.Häkchen = b.Häkchen;
   }
   if ("Stunden" in b) {

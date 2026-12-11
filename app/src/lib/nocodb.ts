@@ -42,7 +42,7 @@ async function findTableId(): Promise<string> {
   }
 
   throw new PublicError(
-    `Konnte keine Tabelle mit den erwarteten Spalten finden: ${REQUIRED_COLUMNS.join(", ")}`
+    `Konnte keine Tabelle mit den erwarteten Spalten finden: ${REQUIRED_COLUMNS.join(", ")}`,
   );
 }
 
@@ -76,7 +76,7 @@ async function ensureStundenColumn(tableId: string): Promise<void> {
     console.error("Spalte 'Stunden' konnte nicht angelegt werden:", err);
     throw new PublicError(
       "Konnte die Spalte 'Stunden' nicht automatisch in NocoDB anlegen. " +
-        "Bitte manuell in NocoDB eine Zahlen-Spalte namens 'Stunden' zur Tagebuch-Tabelle hinzufuegen."
+        "Bitte manuell in NocoDB eine Zahlen-Spalte namens 'Stunden' zur Tagebuch-Tabelle hinzufuegen.",
     );
   }
 }
@@ -110,7 +110,7 @@ async function ensureReihenfolgeColumn(tableId: string): Promise<void> {
     reihenfolgeAvailable = false;
     console.error(
       "Konnte die Spalte 'Reihenfolge' nicht anlegen (bitte in NocoDB manuell eine Zahlen-Spalte 'Reihenfolge' hinzufuegen):",
-      err
+      err,
     );
   }
   reihenfolgeColumnEnsured = true;
@@ -190,10 +190,7 @@ export async function listEntries(): Promise<DiaryEntry[]> {
   // Neueste Tage zuerst; innerhalb eines Tages nach Reihenfolge, dann nach Id.
   return records
     .map(toDiaryEntry)
-    .sort(
-      (a, b) =>
-        b.Datum.localeCompare(a.Datum) || orderKey(a) - orderKey(b) || a.id - b.id
-    );
+    .sort((a, b) => b.Datum.localeCompare(a.Datum) || orderKey(a) - orderKey(b) || a.id - b.id);
 }
 
 export async function createEntry(input: DiaryEntryInput): Promise<DiaryEntry> {
@@ -214,7 +211,7 @@ export async function createEntry(input: DiaryEntryInput): Promise<DiaryEntry> {
 
 export async function updateEntry(
   id: number,
-  input: Partial<DiaryEntryInput>
+  input: Partial<DiaryEntryInput>,
 ): Promise<DiaryEntry> {
   const config = getNocoConfig();
   const tableId = await findTableId();
@@ -245,7 +242,7 @@ export async function reorderEntries(ids: number[]): Promise<void> {
   if (!reihenfolgeAvailable) {
     throw new PublicError(
       "Die Spalte 'Reihenfolge' fehlt und konnte nicht automatisch angelegt werden. " +
-        "Bitte in NocoDB eine Zahlen-Spalte namens 'Reihenfolge' zur Tagebuch-Tabelle hinzufuegen."
+        "Bitte in NocoDB eine Zahlen-Spalte namens 'Reihenfolge' zur Tagebuch-Tabelle hinzufuegen.",
     );
   }
 

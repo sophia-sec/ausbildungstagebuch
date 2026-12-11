@@ -6,7 +6,7 @@ export async function requireOwner(): Promise<NextResponse | null> {
   if (!session?.user?.isOwner) {
     return NextResponse.json(
       { error: "Nur-Lese-Zugriff: Du hast keine Berechtigung, Änderungen vorzunehmen." },
-      { status: 403 }
+      { status: 403 },
     );
   }
   return null;
@@ -21,7 +21,7 @@ export async function requireOwnerOrReader(): Promise<NextResponse | null> {
   if (!session.user.isOwner && !session.user.isReader) {
     return NextResponse.json(
       { error: "Keine Berechtigung. Zugriff haben nur OWNER_EMAIL und Konten aus READER_EMAILS." },
-      { status: 403 }
+      { status: 403 },
     );
   }
   return null;

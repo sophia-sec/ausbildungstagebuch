@@ -39,7 +39,7 @@ async function ensureColumn(tableId: string): Promise<void> {
     columnAvailable = false;
     console.error(
       "Konnte Spalte 'Textbausteine' nicht anlegen (bitte in der Tabelle 'Einstellungen' eine Long-Text-Spalte 'Textbausteine' hinzufuegen):",
-      err
+      err,
     );
   }
   columnEnsured = true;
@@ -75,7 +75,7 @@ export async function saveBausteine(list: string[]): Promise<string[]> {
   if (!columnAvailable) {
     throw new PublicError(
       "Die Spalte 'Textbausteine' fehlt und konnte nicht automatisch angelegt werden. " +
-        "Bitte in der NocoDB-Tabelle 'Einstellungen' eine Long-Text-Spalte 'Textbausteine' hinzufuegen."
+        "Bitte in der NocoDB-Tabelle 'Einstellungen' eine Long-Text-Spalte 'Textbausteine' hinzufuegen.",
     );
   }
 

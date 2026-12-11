@@ -1,7 +1,7 @@
 export async function notifyReviewChange(
   week: string,
   status: "freigegeben" | "abgelehnt",
-  feedback: string
+  feedback: string,
 ): Promise<void> {
   const url = process.env.N8N_NOTIFY_WEBHOOK_URL;
   if (!url) return;

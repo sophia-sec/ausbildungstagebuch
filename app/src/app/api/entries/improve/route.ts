@@ -39,8 +39,11 @@ export async function POST(req: NextRequest) {
   const webhookUrl = process.env.N8N_IMPROVE_WEBHOOK_URL;
   if (!webhookUrl) {
     return NextResponse.json(
-      { error: "KI-Verbesserung ist nicht konfiguriert (weder OLLAMA_MODEL noch N8N_IMPROVE_WEBHOOK_URL gesetzt)." },
-      { status: 501 }
+      {
+        error:
+          "KI-Verbesserung ist nicht konfiguriert (weder OLLAMA_MODEL noch N8N_IMPROVE_WEBHOOK_URL gesetzt).",
+      },
+      { status: 501 },
     );
   }
 

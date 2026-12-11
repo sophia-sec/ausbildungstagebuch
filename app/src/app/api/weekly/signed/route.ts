@@ -20,9 +20,12 @@ export async function GET(req: NextRequest) {
   if (download) {
     const pdf = await readSignedPdf(weekMonday);
     if (!pdf) {
-      return NextResponse.json({ error: "Keine unterschriebene Version vorhanden." }, {
-        status: 404,
-      });
+      return NextResponse.json(
+        { error: "Keine unterschriebene Version vorhanden." },
+        {
+          status: 404,
+        },
+      );
     }
     return new NextResponse(new Uint8Array(pdf), {
       status: 200,

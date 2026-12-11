@@ -13,19 +13,19 @@ export async function register() {
   } catch (err) {
     console.error(
       "[startup] Tagebuch-Tabelle konnte nicht automatisch vorbereitet werden:",
-      err instanceof Error ? err.message : err
+      err instanceof Error ? err.message : err,
     );
   }
 
   try {
     const profile = await getProfile();
     console.log(
-      `[startup] Einstellungen-Tabelle OK (Name: "${profile.traineeName || "-"}", ${profile.wochenstunden} Std/Woche).`
+      `[startup] Einstellungen-Tabelle OK (Name: "${profile.traineeName || "-"}", ${profile.wochenstunden} Std/Woche).`,
     );
   } catch (err) {
     console.error(
       "[startup] Einstellungen-Tabelle konnte nicht automatisch vorbereitet werden:",
-      err instanceof Error ? err.message : err
+      err instanceof Error ? err.message : err,
     );
   }
 
@@ -35,7 +35,7 @@ export async function register() {
   } catch (err) {
     console.error(
       "[startup] Freigaben-Tabelle konnte nicht automatisch vorbereitet werden:",
-      err instanceof Error ? err.message : err
+      err instanceof Error ? err.message : err,
     );
   }
 
@@ -51,6 +51,8 @@ export async function register() {
     setInterval(run, hours * 3_600_000).unref();
     console.log(`[startup] WebUntis-Abgleich aktiv (alle ${hours} Std).`);
   } else {
-    console.log("[startup] WebUntis nicht konfiguriert – Berufsschultage werden nicht automatisch eingetragen.");
+    console.log(
+      "[startup] WebUntis nicht konfiguriert – Berufsschultage werden nicht automatisch eingetragen.",
+    );
   }
 }

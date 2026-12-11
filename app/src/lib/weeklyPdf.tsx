@@ -28,7 +28,13 @@ const LINE = "#999999";
 const DARK = "#333333";
 
 const styles = StyleSheet.create({
-  page: { padding: 28, paddingBottom: 44, fontSize: 8.5, fontFamily: "Helvetica", color: "#1c2530" },
+  page: {
+    padding: 28,
+    paddingBottom: 44,
+    fontSize: 8.5,
+    fontFamily: "Helvetica",
+    color: "#1c2530",
+  },
   meta: { fontSize: 8, color: "#4b5563", marginBottom: 4 },
   headerLine: { fontSize: 10.5, fontWeight: 700, marginBottom: 10 },
   table: { borderWidth: 1, borderColor: DARK },
@@ -38,8 +44,20 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: DARK,
   },
-  headDay: { width: W_DAY, padding: 4, fontWeight: 700, borderRightWidth: 1, borderRightColor: LINE },
-  headStd: { width: W_STD, padding: 4, fontWeight: 700, borderRightWidth: 1, borderRightColor: LINE },
+  headDay: {
+    width: W_DAY,
+    padding: 4,
+    fontWeight: 700,
+    borderRightWidth: 1,
+    borderRightColor: LINE,
+  },
+  headStd: {
+    width: W_STD,
+    padding: 4,
+    fontWeight: 700,
+    borderRightWidth: 1,
+    borderRightColor: LINE,
+  },
   headText: { flex: 1, padding: 4, fontWeight: 700, borderRightWidth: 1, borderRightColor: LINE },
   headGesamt: { width: W_GESAMT, padding: 4, fontWeight: 700 },
   dayBlock: { flexDirection: "row", borderBottomWidth: 1, borderBottomColor: DARK },
@@ -138,8 +156,8 @@ function WeeklyReportDocument({
           {config.traineeName} · {config.traineeBeruf} · {config.companyName}
         </Text>
         <Text style={styles.headerLine}>
-          Ausbildungsnachweis{nr ? ` Nr. ${nr}` : ""}   Woche vom {fmtDateDe(week.monday)} bis{" "}
-          {fmtDateDe(fridayOf(week))}   {config.ausbildungsjahr}. Ausbildungsjahr
+          Ausbildungsnachweis{nr ? ` Nr. ${nr}` : ""} Woche vom {fmtDateDe(week.monday)} bis{" "}
+          {fmtDateDe(fridayOf(week))} {config.ausbildungsjahr}. Ausbildungsjahr
         </Text>
 
         <View style={styles.table}>
@@ -193,17 +211,17 @@ function WeeklyReportDocument({
 
           {/* Fusszeilen bleiben zusammen (kein Umbruch dazwischen). */}
           <View wrap={false}>
-          <View style={styles.footerRow}>
-            <Text style={styles.footerLabelCell}>Ausbildungsstunden</Text>
-            <Text style={styles.footerValueCell}>
-              Gesamt: {fmtHours(stats.totalHours)} Std. · Bemerkungen:
-            </Text>
-          </View>
-          <View style={styles.fehltageRow}>
-            <Text style={styles.fehltageCell}>Fehltage – Urlaub: {stats.urlaubTage || "-"}</Text>
-            <Text style={styles.fehltageCell}>Krank: {stats.krankTage || "-"}</Text>
-            <Text style={styles.fehltageCell}>Sonstiges: -</Text>
-          </View>
+            <View style={styles.footerRow}>
+              <Text style={styles.footerLabelCell}>Ausbildungsstunden</Text>
+              <Text style={styles.footerValueCell}>
+                Gesamt: {fmtHours(stats.totalHours)} Std. · Bemerkungen:
+              </Text>
+            </View>
+            <View style={styles.fehltageRow}>
+              <Text style={styles.fehltageCell}>Fehltage – Urlaub: {stats.urlaubTage || "-"}</Text>
+              <Text style={styles.fehltageCell}>Krank: {stats.krankTage || "-"}</Text>
+              <Text style={styles.fehltageCell}>Sonstiges: -</Text>
+            </View>
           </View>
         </View>
 
@@ -224,11 +242,11 @@ function WeeklyReportDocument({
 export async function renderWeeklyPdf(
   allEntries: DiaryEntry[],
   week: WeekRange,
-  config: ReportConfig
+  config: ReportConfig,
 ): Promise<Buffer> {
   const weekEntries = entriesForWeek(allEntries, week);
   const nr = nachweisNummer(week, config.ausbildungsbeginn);
   return renderToBuffer(
-    <WeeklyReportDocument week={week} weekEntries={weekEntries} config={config} nr={nr} />
+    <WeeklyReportDocument week={week} weekEntries={weekEntries} config={config} nr={nr} />,
   );
 }

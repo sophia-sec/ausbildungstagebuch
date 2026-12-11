@@ -21,7 +21,7 @@ export function getNocoConfig(): NocoConfig {
   if (!baseId) missing.push("TAGEBUCH_BASE_ID");
   if (missing.length > 0) {
     throw new Error(
-      `Fehlende Umgebungsvariablen fuer NocoDB: ${missing.join(", ")}. Bitte .env pruefen.`
+      `Fehlende Umgebungsvariablen fuer NocoDB: ${missing.join(", ")}. Bitte .env pruefen.`,
     );
   }
 
@@ -64,7 +64,7 @@ export async function listTables(config: NocoConfig): Promise<NocoTableRef[]> {
 
 export async function getTableColumns(
   config: NocoConfig,
-  tableId: string
+  tableId: string,
 ): Promise<Array<{ title: string; id: string }>> {
   const headers = ncHeaders(config.apiToken);
   const res = await ncFetch(`${config.baseUrl}/api/v2/meta/tables/${tableId}`, { headers });

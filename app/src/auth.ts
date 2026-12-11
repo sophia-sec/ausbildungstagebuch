@@ -41,13 +41,19 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       // Schutz gegen Cross-Site-Request-Forgery: aendernde Anfragen muessen
       // von der eigenen Domain kommen (Browser senden "Origin" immer mit).
       if (!SAFE_METHODS.has(request.method) && !isSameOrigin(request)) {
-        return NextResponse.json({ error: "Anfrage von fremder Seite abgelehnt." }, { status: 403 });
+        return NextResponse.json(
+          { error: "Anfrage von fremder Seite abgelehnt." },
+          { status: 403 },
+        );
       }
       const allowed = !!auth?.user && (auth.user.isOwner || auth.user.isReader);
       // API-Aufrufe bekommen ein klares 401 statt einer Weiterleitung auf die
       // Login-Seite (sonst scheitert im Browser res.json() mit kryptischem Fehler).
       if (!allowed && request.nextUrl.pathname.startsWith("/api/")) {
-        return NextResponse.json({ error: "Sitzung abgelaufen – bitte Seite neu laden." }, { status: 401 });
+        return NextResponse.json(
+          { error: "Sitzung abgelaufen – bitte Seite neu laden." },
+          { status: 401 },
+        );
       }
       return allowed;
     },
@@ -58,7 +64,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     signIn({ user }) {
       const owner = ownerEmail();
       if (!owner) {
-        console.error("[auth] OWNER_EMAIL ist nicht gesetzt - Login fuer alle gesperrt. Bitte in .env eintragen.");
+        console.error(
+          "[auth] OWNER_EMAIL ist nicht gesetzt - Login fuer alle gesperrt. Bitte in .env eintragen.",
+        );
         return false;
       }
       const email = normalize(user.email);

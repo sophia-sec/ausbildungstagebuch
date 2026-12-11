@@ -15,7 +15,10 @@ export interface OllamaConfig {
 export function getOllamaConfig(): OllamaConfig | null {
   const model = process.env.OLLAMA_MODEL?.trim();
   if (!model) return null;
-  const url = (process.env.OLLAMA_URL?.trim() || "http://host.docker.internal:11434").replace(/\/+$/, "");
+  const url = (process.env.OLLAMA_URL?.trim() || "http://host.docker.internal:11434").replace(
+    /\/+$/,
+    "",
+  );
   const timeoutMs = Number(process.env.OLLAMA_TIMEOUT_MS) || 45_000;
   return { url, model, timeoutMs };
 }
@@ -64,17 +67,21 @@ export async function improveWithOllama(config: OllamaConfig, text: string): Pro
     });
   } catch (err) {
     if (err instanceof Error && err.name === "TimeoutError") {
-      throw new OllamaError(`Ollama hat nicht innerhalb von ${config.timeoutMs / 1000}s geantwortet.`);
+      throw new OllamaError(
+        `Ollama hat nicht innerhalb von ${config.timeoutMs / 1000}s geantwortet.`,
+      );
     }
     throw new OllamaError(
       `Ollama unter ${config.url} nicht erreichbar. ` +
-        `(Ursprünglicher Fehler: ${err instanceof Error ? err.message : err})`
+        `(Ursprünglicher Fehler: ${err instanceof Error ? err.message : err})`,
     );
   }
 
   if (!res.ok) {
     const body = await res.text().catch(() => "");
-    throw new OllamaError(`Ollama antwortete mit ${res.status}${body ? `: ${body.slice(0, 200)}` : ""}`);
+    throw new OllamaError(
+      `Ollama antwortete mit ${res.status}${body ? `: ${body.slice(0, 200)}` : ""}`,
+    );
   }
 
   const data = (await res.json()) as { response?: string; error?: string };

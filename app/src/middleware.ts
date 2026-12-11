@@ -6,7 +6,5 @@ export const config = {
   // Login-Seite selbst und statische Assets. Die Ausnahmen sind bewusst
   // exakt (mit "/" bzw. "$"), damit z.B. "/login-irgendwas" oder
   // "/api/weekly/pdfx" NICHT versehentlich ungeschuetzt bleiben.
-  matcher: [
-    "/((?!api/auth/|api/weekly/pdf$|login$|_next/static/|_next/image/|favicon\\.ico$).*)",
-  ],
+  matcher: ["/((?!api/auth/|api/weekly/pdf$|login$|_next/static/|_next/image/|favicon\\.ico$).*)"],
 };

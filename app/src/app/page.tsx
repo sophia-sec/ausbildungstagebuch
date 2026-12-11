@@ -267,7 +267,11 @@ function BausteinPanel({
   const groups = FISI_BAUSTEINE.filter((g) => cat === "Alle" || g.kategorie === cat)
     .map((g) => ({ kategorie: g.kategorie, items: g.items.filter(match) }))
     .filter((g) => g.items.length > 0);
-  const chips = ["Alle", ...(custom.length > 0 ? ["Eigene"] : []), ...FISI_BAUSTEINE.map((g) => g.kategorie)];
+  const chips = [
+    "Alle",
+    ...(custom.length > 0 ? ["Eigene"] : []),
+    ...FISI_BAUSTEINE.map((g) => g.kategorie),
+  ];
 
   return (
     <div className="mt-3 w-full basis-full rounded-xl border border-[#dfeae5] bg-[#fbfdfc] p-3">
@@ -292,7 +296,9 @@ function BausteinPanel({
             key={c}
             onClick={() => setCat(c)}
             className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
-              cat === c ? "bg-[#234f45] text-white" : "bg-[#edf3f0] text-[#5f7e75] hover:bg-[#e2efe9]"
+              cat === c
+                ? "bg-[#234f45] text-white"
+                : "bg-[#edf3f0] text-[#5f7e75] hover:bg-[#e2efe9]"
             }`}
           >
             {c}
@@ -302,7 +308,9 @@ function BausteinPanel({
       <div className="mt-3 max-h-72 overflow-y-auto pr-1">
         {customShown.length > 0 && (
           <div className="mb-3">
-            <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#9aaaA5]">Eigene</p>
+            <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#9aaaA5]">
+              Eigene
+            </p>
             {customShown.map((t) => (
               <div key={t} className="flex items-start gap-1">
                 <button
@@ -344,7 +352,8 @@ function BausteinPanel({
         )}
       </div>
       <p className="mt-2 text-[10px] text-[#a0ada9]">
-        Ein Klick legt eine neue Tätigkeit an. Bitte den Text an das anpassen, was du wirklich gemacht hast.
+        Ein Klick legt eine neue Tätigkeit an. Bitte den Text an das anpassen, was du wirklich
+        gemacht hast.
       </p>
     </div>
   );
@@ -434,7 +443,7 @@ function DayView({
   const week = useMemo<WeekRange>(() => getWeekRange(new Date(`${refDate}T00:00:00`)), [refDate]);
   const weekDays = useMemo(
     () => WEEKDAY_SHORT.map((short, i) => ({ short, date: addDays(week.monday, i) })),
-    [week]
+    [week],
   );
   const [selectedDate, setSelectedDate] = useState(refDate);
 
@@ -445,7 +454,6 @@ function DayView({
       setRefDate(initialDate);
       setSelectedDate(initialDate);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialDate]);
 
   async function loadAll() {
@@ -468,12 +476,12 @@ function DayView({
 
   const dayEntries = useMemo(
     () => (entries ?? []).filter((e) => e.Datum === selectedDate),
-    [entries, selectedDate]
+    [entries, selectedDate],
   );
 
   const weekEntries = useMemo(
     () => (entries ?? []).filter((e) => e.Datum >= week.monday && e.Datum <= week.sunday),
-    [entries, week]
+    [entries, week],
   );
   const target = profile?.wochenstunden ?? 38.5;
   // Urlaub/Krank/Berufsschule ohne eigene Stundenangabe zaehlen fuer den
@@ -481,7 +489,9 @@ function DayView({
   const weekHours = weekDays.reduce((sum, { date }) => {
     const list = weekEntries.filter((e) => e.Datum === date);
     const hours = list.reduce((s, e) => s + (e.Stunden || 0), 0);
-    const absent = list.some((e) => ["urlaub", "krank", "berufsschule"].includes(e["Workflow-Status"]));
+    const absent = list.some((e) =>
+      ["urlaub", "krank", "berufsschule"].includes(e["Workflow-Status"]),
+    );
     const holiday = list.length === 0 && !!feiertag(date);
     return sum + (hours === 0 && (absent || holiday) ? roundQuarterH(target / 5) : hours);
   }, 0);
@@ -544,7 +554,8 @@ function DayView({
         const onDay = (entriesRef.current ?? []).filter((e) => e.Datum === date);
         // Nur automatisch aus WebUntis angelegte Eintraege duerfen ersetzt werden
         // (z.B. krank an einem Schultag) - eigene Eintraege bleiben unberuehrt.
-        const onlyAuto = onDay.length > 0 && onDay.every((e) => (e.Stichpunkte ?? "").startsWith("webuntis:"));
+        const onlyAuto =
+          onDay.length > 0 && onDay.every((e) => (e.Stichpunkte ?? "").startsWith("webuntis:"));
         if (onDay.length > 0 && !onlyAuto) {
           skipped += 1;
           continue; // bestehende Eintraege an dem Tag nicht ueberschreiben
@@ -644,7 +655,7 @@ function DayView({
       [next[a], next[b]] = [next[b], next[a]];
       let n = 0;
       return next.map((e) =>
-        e.Datum === selectedDate && e.id >= 0 ? { ...e, Reihenfolge: ++n } : e
+        e.Datum === selectedDate && e.id >= 0 ? { ...e, Reihenfolge: ++n } : e,
       );
     });
 
@@ -777,7 +788,7 @@ function DayView({
           (e) =>
             e.Datum === cursor &&
             !statusDays.includes(e["Workflow-Status"]) &&
-            (e["Finale Version"] ?? "").trim() !== ""
+            (e["Finale Version"] ?? "").trim() !== "",
         );
       }
       if (source.length === 0) cursor = addDays(cursor, -1);
@@ -788,7 +799,9 @@ function DayView({
     }
     if (
       dayEntries.length > 0 &&
-      !window.confirm("Dieser Tag hat schon Einträge. Die Tätigkeiten vom letzten Arbeitstag trotzdem ergänzen?")
+      !window.confirm(
+        "Dieser Tag hat schon Einträge. Die Tätigkeiten vom letzten Arbeitstag trotzdem ergänzen?",
+      )
     ) {
       return;
     }
@@ -887,7 +900,7 @@ function DayView({
           if (e.id !== draftId) return e;
           const { id: _i, ...localFields } = e;
           return { ...created, ...localFields, id: created.id };
-        })
+        }),
       );
       return created.id;
     } catch (err) {
@@ -977,18 +990,33 @@ function DayView({
     const neutral = "text-[#93a19d]";
     const holiday = feiertag(date);
     if (list.length === 0 && holiday) {
-      return { dot: "bg-[#c9d6d2]", title: `Feiertag: ${holiday}`, hint: `Feiertag: ${holiday} – nichts einzutragen`, tone: neutral };
+      return {
+        dot: "bg-[#c9d6d2]",
+        title: `Feiertag: ${holiday}`,
+        hint: `Feiertag: ${holiday} – nichts einzutragen`,
+        tone: neutral,
+      };
     }
     if (list.length === 0) {
-      return { dot: "bg-transparent", title: "Noch keine Einträge", hint: `Tagessoll ${fmtH(dayTarget)} Std`, tone: neutral };
+      return {
+        dot: "bg-transparent",
+        title: "Noch keine Einträge",
+        hint: `Tagessoll ${fmtH(dayTarget)} Std`,
+        tone: neutral,
+      };
     }
     const other = list.find(
       (e) =>
         ["urlaub", "krank", "berufsschule"].includes(e["Workflow-Status"]) ||
-        /^feiertag\b/i.test((e["Finale Version"] ?? "").trim())
+        /^feiertag\b/i.test((e["Finale Version"] ?? "").trim()),
     );
     if (other) {
-      return { dot: "bg-[#9bb0a9]", title: other["Finale Version"] || other["Workflow-Status"], hint: "", tone: neutral };
+      return {
+        dot: "bg-[#9bb0a9]",
+        title: other["Finale Version"] || other["Workflow-Status"],
+        hint: "",
+        tone: neutral,
+      };
     }
     const sum = list.reduce((s, e) => s + (e.Stunden || 0), 0);
     const missing = list.filter((e) => !(e.Stunden > 0)).length;
@@ -998,7 +1026,12 @@ function DayView({
     }
     const diff = Math.round((dayTarget - sum) * 100) / 100;
     if (diff === 0) {
-      return { dot: "bg-emerald-400", title: `Tagessoll erreicht (${fmtH(dayTarget)} Std)`, hint: `Tagessoll erreicht (${fmtH(dayTarget)} Std)`, tone: "text-[#3f8f7a]" };
+      return {
+        dot: "bg-emerald-400",
+        title: `Tagessoll erreicht (${fmtH(dayTarget)} Std)`,
+        hint: `Tagessoll erreicht (${fmtH(dayTarget)} Std)`,
+        tone: "text-[#3f8f7a]",
+      };
     }
     if (diff > 0) {
       const t = `Noch ${fmtH(diff)} Std bis Tagessoll (${fmtH(dayTarget)} Std)`;
@@ -1010,10 +1043,11 @@ function DayView({
   const todayCheck = dayCheck(selectedDate);
   const open = useMemo(
     () => openDays(entries ?? [], profile?.ausbildungsbeginn),
-    [entries, profile?.ausbildungsbeginn]
+    [entries, profile?.ausbildungsbeginn],
   );
   const todayDow = new Date(`${selectedDate}T00:00:00`).getDay();
-  const showTodayHint = dayType === "betrieb" && todayDow >= 1 && todayDow <= 5 && todayCheck.hint !== "";
+  const showTodayHint =
+    dayType === "betrieb" && todayDow >= 1 && todayDow <= 5 && todayCheck.hint !== "";
 
   return (
     <>
@@ -1076,8 +1110,8 @@ function DayView({
           </button>
         </div>
         <p className="mt-2 text-center text-[10px] text-[#99aaa5]">
-          KW {isoWeekNumber(new Date(`${week.monday}T00:00:00`))} · Klicke einen Tag, um den
-          Eintrag zu bearbeiten
+          KW {isoWeekNumber(new Date(`${week.monday}T00:00:00`))} · Klicke einen Tag, um den Eintrag
+          zu bearbeiten
         </p>
       </section>
 
@@ -1131,11 +1165,11 @@ function DayView({
       {isOwner && dayType !== "betrieb" && (
         <section className="mb-5 rounded-2xl border border-[#dfeae5] bg-[#fbfdfc] p-4">
           <p className="text-[12px] font-semibold text-[#31554c]">
-            Zeitraum als "
+            Zeitraum als „
             {dayType === "berufsschule" && fach.trim()
               ? `${fach.trim()} – Berufsschule`
               : DAY_TYPE_LABELS[dayType]}
-            " eintragen
+            “ eintragen
           </p>
           <p className="mt-1 text-[11px] text-[#8a9d97]">
             Legt für jeden Tag im Zeitraum automatisch einen Eintrag an – bestehende Einträge an
@@ -1180,9 +1214,7 @@ function DayView({
               {blocking ? "Trägt ein …" : "Für Zeitraum übernehmen"}
             </button>
           </div>
-          {blockResult && (
-            <p className="mt-2.5 text-[11px] text-[#5c7c74]">{blockResult}</p>
-          )}
+          {blockResult && <p className="mt-2.5 text-[11px] text-[#5c7c74]">{blockResult}</p>}
         </section>
       )}
 
@@ -1244,7 +1276,7 @@ function DayView({
                     onBlur={(e) => persist(entry.id, { "Finale Version": e.target.value })}
                     placeholder="Was hast du heute gemacht?"
                     readOnly={!isOwner}
-                    className={`h-11 w-full rounded-lg border border-[#e4ece9] bg-white px-3 ${(entry.Stichpunkte ?? "").startsWith("webuntis:") ? "sm:pr-20 " : ""}text-[13px] text-[#31554c] outline-none transition focus:border-[#75ae9f] focus:ring-2 focus:ring-[#dcedE8] read-only:bg-[#f7fbf9] read-only:text-[#5c7c74]`}
+                    className={`h-11 w-full rounded-lg border border-[#e4ece9] bg-white px-3 ${(entry.Stichpunkte ?? "").startsWith("webuntis:") ? "sm:pr-20" : ""}text-[13px] text-[#31554c] outline-none transition read-only:bg-[#f7fbf9] read-only:text-[#5c7c74] focus:border-[#75ae9f] focus:ring-2 focus:ring-[#dcedE8]`}
                   />
                 </div>
                 <div className="flex items-center gap-2">
@@ -1302,9 +1334,7 @@ function DayView({
                         <button
                           aria-label="Tätigkeit nach oben"
                           title="Nach oben"
-                          disabled={
-                            index === 0 || entry.id < 0 || dayEntries[index - 1].id < 0
-                          }
+                          disabled={index === 0 || entry.id < 0 || dayEntries[index - 1].id < 0}
                           onClick={() => moveEntry(entry.id, -1)}
                           className="flex size-8 items-center justify-center rounded-lg text-[#9fb5ae] transition hover:bg-[#e8f4f0] hover:text-[#2d7769] disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent"
                         >
@@ -1326,12 +1356,12 @@ function DayView({
                       </>
                     )}
                     <button
-                    aria-label="Tätigkeit entfernen"
-                    onClick={() => removeEntry(entry.id)}
-                    className="flex size-10 items-center justify-center justify-self-end rounded-lg text-[#b4c0bc] transition hover:bg-[#fff2f1] hover:text-[#c47770]"
-                  >
-                    <Trash2 className="size-[16px]" />
-                  </button>
+                      aria-label="Tätigkeit entfernen"
+                      onClick={() => removeEntry(entry.id)}
+                      className="flex size-10 items-center justify-center justify-self-end rounded-lg text-[#b4c0bc] transition hover:bg-[#fff2f1] hover:text-[#c47770]"
+                    >
+                      <Trash2 className="size-[16px]" />
+                    </button>
                   </div>
                 )}
               </div>
@@ -1409,7 +1439,6 @@ function DayView({
           </div>
         </section>
       </div>
-
     </>
   );
 }
@@ -1418,7 +1447,13 @@ function DayView({
 /* Offene Tage (Luecken seit Ausbildungsbeginn)                        */
 /* ------------------------------------------------------------------ */
 
-function GapsPanel({ open, onJumpToDay }: { open: OpenDay[]; onJumpToDay: (date: string) => void }) {
+function GapsPanel({
+  open,
+  onJumpToDay,
+}: {
+  open: OpenDay[];
+  onJumpToDay: (date: string) => void;
+}) {
   if (open.length === 0) return null;
 
   const shown = open.slice(0, 40);
@@ -1431,8 +1466,8 @@ function GapsPanel({ open, onJumpToDay }: { open: OpenDay[]; onJumpToDay: (date:
         gestern
       </p>
       <p className="mt-1 text-[11px] text-[#a38a6d]">
-        Werktage (Mo–Fr, ohne Feiertage in Brandenburg) ohne Eintrag oder mit Tätigkeiten ohne Dauer.
-        Zum Nachtragen anklicken.
+        Werktage (Mo–Fr, ohne Feiertage in Brandenburg) ohne Eintrag oder mit Tätigkeiten ohne
+        Dauer. Zum Nachtragen anklicken.
       </p>
       <div className="mt-3 flex flex-wrap gap-1.5">
         {shown.map((d) => (
@@ -1522,7 +1557,7 @@ function WeeksView({
 
   const open = useMemo(
     () => openDays(entries ?? [], profile?.ausbildungsbeginn),
-    [entries, profile?.ausbildungsbeginn]
+    [entries, profile?.ausbildungsbeginn],
   );
 
   // ALLE Wochen vom Ausbildungsbeginn (bzw. ersten Eintrag) bis heute - auch
@@ -1663,7 +1698,8 @@ function WeeksView({
                     </div>
                     <div className="min-w-0">
                       <p className="truncate text-[13px] font-medium text-[#365b52]">
-                        KW {week.weekNumber} · {fmtDayShort(week.monday)} – {fmtDayShort(addDays(week.monday, 4))}
+                        KW {week.weekNumber} · {fmtDayShort(week.monday)} –{" "}
+                        {fmtDayShort(addDays(week.monday, 4))}
                       </p>
                       <p className="mt-1 text-[11px] text-[#99a6a2]">
                         {formatDuration(week.hours) || "0 Min"}
@@ -1676,7 +1712,8 @@ function WeeksView({
                               <button
                                 onClick={() => {
                                   const gap = open.find(
-                                    (d) => d.date >= week.monday && d.date <= addDays(week.monday, 4)
+                                    (d) =>
+                                      d.date >= week.monday && d.date <= addDays(week.monday, 4),
                                   );
                                   onJumpToDay(gap?.date ?? week.monday);
                                 }}
@@ -1696,7 +1733,9 @@ function WeeksView({
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
                     {badge && (
-                      <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${badge.cls}`}>
+                      <span
+                        className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${badge.cls}`}
+                      >
                         {badge.label}
                       </span>
                     )}
@@ -1705,7 +1744,11 @@ function WeeksView({
                         isSigned ? "bg-[#e9f5f0] text-[#4b907e]" : "bg-[#fff6df] text-[#b6802c]"
                       }`}
                     >
-                      {signed === null ? "prüft …" : isSigned ? "unterschrieben" : "nicht unterschrieben"}
+                      {signed === null
+                        ? "prüft …"
+                        : isSigned
+                          ? "unterschrieben"
+                          : "nicht unterschrieben"}
                     </span>
                     <a
                       href={`/api/weekly/pdf?date=${week.monday}`}
@@ -1779,7 +1822,7 @@ function WeeksView({
           <UploadCloud className="mt-0.5 size-4 shrink-0 text-[#72a99b]" />
           <p>
             <strong className="font-semibold text-[#54756d]">Unterschriebene Version?</strong> Lad
-            die PDF-Datei über "Upload" hoch. Sie wird der jeweiligen Woche zugeordnet und die Woche
+            die PDF-Datei über „Upload“ hoch. Sie wird der jeweiligen Woche zugeordnet und die Woche
             als freigegeben markiert.
           </p>
         </div>
@@ -1803,7 +1846,12 @@ interface SyncStatus {
 
 function fmtTime(iso: string | null): string {
   return iso
-    ? new Date(iso).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
+    ? new Date(iso).toLocaleString("de-DE", {
+        day: "2-digit",
+        month: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
     : "noch nie";
 }
 
@@ -1848,8 +1896,8 @@ function WebUntisCard() {
       {status && !status.configured && (
         <p className="mt-3 text-[11px] leading-4 text-[#93a19d]">
           Nicht eingerichtet. WEBUNTIS_SERVER, WEBUNTIS_SCHULE, WEBUNTIS_BENUTZER und
-          WEBUNTIS_PASSWORT in der .env eintragen und neu starten – danach werden leere
-          Schultage automatisch befüllt.
+          WEBUNTIS_PASSWORT in der .env eintragen und neu starten – danach werden leere Schultage
+          automatisch befüllt.
         </p>
       )}
       {status?.configured && (
@@ -2007,7 +2055,9 @@ function SettingsView({
             <label className="flex flex-col gap-2 text-[11px] font-semibold text-[#638078]">
               <span>
                 Ausbildungsbeginn{" "}
-                <span className="font-normal text-[#93a19d]">(ab hier wird auf Lücken geprüft)</span>
+                <span className="font-normal text-[#93a19d]">
+                  (ab hier wird auf Lücken geprüft)
+                </span>
               </span>
               <input
                 type="date"
@@ -2078,8 +2128,8 @@ function SettingsView({
             </div>
             <h3 className="text-[13px] font-semibold text-[#365b52]">Deine Daten</h3>
             <p className="mt-2 text-[12px] leading-5 text-[#84958f]">
-              Deine Einstellungen werden in NocoDB gespeichert und für deine nächsten
-              Berichtshefte verwendet.
+              Deine Einstellungen werden in NocoDB gespeichert und für deine nächsten Berichtshefte
+              verwendet.
             </p>
             <div className="mt-5 flex items-center gap-2 text-[11px] font-medium text-[#569282]">
               <Check className="size-4" /> Sicher gespeichert
@@ -2161,12 +2211,16 @@ export default function Page() {
   const view = useMemo(() => {
     if (active === "weeks")
       return (
-        <WeeksView onJumpToDay={handleJumpToDay} isOwner={isOwner} isReader={isReader} profile={profile} />
+        <WeeksView
+          onJumpToDay={handleJumpToDay}
+          isOwner={isOwner}
+          isReader={isReader}
+          profile={profile}
+        />
       );
     if (active === "settings")
       return <SettingsView profile={profile} onSaved={setProfile} isOwner={isOwner} />;
     return <DayView profile={profile} initialDate={jumpToDate} isOwner={isOwner} />;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, profile, jumpToDate, isOwner, isReader]);
 
   return (

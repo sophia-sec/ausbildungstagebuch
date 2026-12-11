@@ -84,7 +84,8 @@ export type DayStatus = "fehlt" | "ohneDauer" | "ok";
 /** Erfassungsstand eines einzelnen Tages anhand seiner Eintraege. */
 export function dayStatus(dayEntries: DiaryEntry[]): DayStatus {
   const filled = dayEntries.filter(
-    (e) => (e["Finale Version"] ?? "").trim() !== "" || ABSENCE_STATUSES.includes(e["Workflow-Status"])
+    (e) =>
+      (e["Finale Version"] ?? "").trim() !== "" || ABSENCE_STATUSES.includes(e["Workflow-Status"]),
   );
   if (filled.length === 0) return "fehlt";
   if (filled.some((e) => ABSENCE_STATUSES.includes(e["Workflow-Status"]))) return "ok";
@@ -106,7 +107,7 @@ export interface OpenDay {
 export function openDays(
   entries: DiaryEntry[],
   ausbildungsbeginn?: string | null,
-  until: string = addDaysIso(toIso(new Date()), -1)
+  until: string = addDaysIso(toIso(new Date()), -1),
 ): OpenDay[] {
   const valid = entries.filter((e) => /^\d{4}-\d{2}-\d{2}$/.test(e.Datum));
   const byDate = new Map<string, DiaryEntry[]>();
@@ -115,7 +116,10 @@ export function openDays(
   let start =
     ausbildungsbeginn && /^\d{4}-\d{2}-\d{2}$/.test(ausbildungsbeginn)
       ? ausbildungsbeginn
-      : valid.reduce<string | null>((min, e) => (min === null || e.Datum < min ? e.Datum : min), null);
+      : valid.reduce<string | null>(
+          (min, e) => (min === null || e.Datum < min ? e.Datum : min),
+          null,
+        );
   if (!start) return [];
   // Schutz gegen Tippfehler im Beginn (z.B. Jahr 1900): max. 4 Jahre zurueck.
   const floor = addDaysIso(until, -4 * 366);
