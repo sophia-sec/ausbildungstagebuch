@@ -10,7 +10,7 @@ import {
   weekdayBuckets,
   type WeekRange,
 } from "@/lib/weekly";
-import { feiertag } from "@/lib/luecken";
+import { feiertag, type Region } from "@/lib/holidays";
 
 export interface ReportConfig {
   traineeName: string;
@@ -19,6 +19,8 @@ export interface ReportConfig {
   ausbildungsjahr: string;
   /** ISO yyyy-mm-dd; Woche des Beginns = Nachweis Nr. 1. Optional. */
   ausbildungsbeginn?: string;
+  /** Bundesland für die Feiertagsanzeige; ohne Angabe die Voreinstellung. */
+  bundesland?: Region;
 }
 
 const W_DAY = 62;
@@ -176,7 +178,7 @@ function WeeklyReportDocument({
               .flatMap((d) => entriesByDate.get(d) ?? [])
               .filter((e) => activityText(e) || (e.Stunden ?? 0) > 0);
             const dayHours = dayEntries.reduce((s, e) => s + (e.Stunden || 0), 0);
-            const holiday = bucket.dates.map(feiertag).find(Boolean);
+            const holiday = bucket.dates.map((d) => feiertag(d, config.bundesland)).find(Boolean);
 
             return (
               <View key={bucket.label} style={styles.dayBlock} wrap={false}>

@@ -26,8 +26,8 @@ export function GapsPanel({
         gestern
       </p>
       <p className="mt-1 text-[11px] text-[#a38a6d]">
-        Werktage (Mo–Fr, ohne Feiertage in Brandenburg) ohne Eintrag oder mit Tätigkeiten ohne
-        Dauer. Zum Nachtragen anklicken.
+        Werktage (Mo–Fr, ohne gesetzliche Feiertage deines Bundeslands) ohne Eintrag oder mit
+        Tätigkeiten ohne Dauer. Zum Nachtragen anklicken.
       </p>
       <div className="mt-3 flex flex-wrap gap-1.5">
         {shown.map((d) => (

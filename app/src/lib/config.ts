@@ -10,5 +10,6 @@ export async function getReportConfig(): Promise<ReportConfig> {
     companyName: profile.companyName,
     ausbildungsjahr: profile.ausbildungsjahr,
     ausbildungsbeginn: profile.ausbildungsbeginn,
+    bundesland: profile.bundesland,
   };
 }

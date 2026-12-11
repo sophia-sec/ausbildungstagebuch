@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Check, ChevronDown, Settings, UserRound } from "lucide-react";
+import { REGIONS, type Region } from "@/lib/holidays";
 import { type Profile } from "@/lib/profile";
 import { PageHeader } from "@/components/Chrome";
 
@@ -240,6 +241,29 @@ export function SettingsView({
                 disabled={!isOwner}
                 className="h-11 rounded-lg border border-[#e2ebe7] px-3 text-[13px] font-normal text-[#31554c] outline-none focus:border-[#75ae9f] focus:ring-2 focus:ring-[#dcedE8] disabled:bg-[#f7fbf9]"
               />
+            </label>
+            <label className="flex flex-col gap-2 text-[11px] font-semibold text-[#638078]">
+              <span>
+                Bundesland{" "}
+                <span className="font-normal text-[#93a19d]">
+                  (für Feiertage und Lückenprüfung)
+                </span>
+              </span>
+              <div className="relative">
+                <select
+                  value={form.bundesland}
+                  onChange={(e) => setForm({ ...form, bundesland: e.target.value as Region })}
+                  disabled={!isOwner}
+                  className="h-11 w-full appearance-none rounded-lg border border-[#e2ebe7] bg-white px-3 text-[13px] font-normal text-[#31554c] outline-none focus:border-[#75ae9f] disabled:bg-[#f7fbf9]"
+                >
+                  {Object.entries(REGIONS).map(([code, name]) => (
+                    <option key={code} value={code}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-[#91a39d]" />
+              </div>
             </label>
           </div>
 

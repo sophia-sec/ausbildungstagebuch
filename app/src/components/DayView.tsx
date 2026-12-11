@@ -175,7 +175,7 @@ export function DayView({
     const absent = list.some((e) =>
       ["urlaub", "krank", "berufsschule"].includes(e["Workflow-Status"]),
     );
-    const holiday = list.length === 0 && !!feiertag(date);
+    const holiday = list.length === 0 && !!feiertag(date, profile?.bundesland);
     return sum + (hours === 0 && (absent || holiday) ? roundQuarterH(target / 5) : hours);
   }, 0);
   const percent = Math.min(100, Math.round((weekHours / target) * 100));
@@ -671,7 +671,7 @@ export function DayView({
   function dayCheck(date: string): { dot: string; title: string; hint: string; tone: string } {
     const list = (entries ?? []).filter((e) => e.Datum === date);
     const neutral = "text-[#93a19d]";
-    const holiday = feiertag(date);
+    const holiday = feiertag(date, profile?.bundesland);
     if (list.length === 0 && holiday) {
       return {
         dot: "bg-[#c9d6d2]",
@@ -725,8 +725,8 @@ export function DayView({
   }
   const todayCheck = dayCheck(selectedDate);
   const open = useMemo(
-    () => openDays(entries ?? [], profile?.ausbildungsbeginn),
-    [entries, profile?.ausbildungsbeginn],
+    () => openDays(entries ?? [], profile?.ausbildungsbeginn, undefined, profile?.bundesland),
+    [entries, profile?.ausbildungsbeginn, profile?.bundesland],
   );
   const todayDow = new Date(`${selectedDate}T00:00:00`).getDay();
   const showTodayHint =

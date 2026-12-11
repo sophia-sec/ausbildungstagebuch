@@ -1,8 +1,9 @@
+import { DEFAULT_REGION, parseRegion, type Region } from "@/lib/holidays";
 import { getNocoConfig, ncHeaders, ncFetch, listTables, getTableColumns } from "@/lib/nocodbClient";
 
 /**
  * Speichert die persoenlichen Einstellungen (Name, Betrieb, Ausbildungsjahr,
- * Ausbildungsbeginn, Wochenstunden) als EINE Zeile in einer eigenen
+ * Ausbildungsbeginn, Wochenstunden, Bundesland) als EINE Zeile in einer eigenen
  * NocoDB-Tabelle "Einstellungen" in derselben Base wie das Tagebuch. Die
  * Tabelle wird beim ersten Zugriff automatisch angelegt, falls sie noch nicht
  * existiert (siehe ensureSettingsTable, auch vom Startup-Schema-Check
@@ -18,6 +19,8 @@ export interface Profile {
   /** ISO yyyy-mm-dd oder "" (unbekannt). Woche des Beginns = Nachweis Nr. 1. */
   ausbildungsbeginn: string;
   wochenstunden: number;
+  /** Bundesland-Kürzel (z. B. "BB") für die Feiertage. */
+  bundesland: Region;
 }
 
 interface SettingsRecord {
@@ -28,6 +31,7 @@ interface SettingsRecord {
   Ausbildungsjahr: string;
   Ausbildungsbeginn?: string | null;
   Wochenstunden: number;
+  Bundesland?: string | null;
 }
 
 // Pflichtspalten: bewusst OHNE "Ausbildungsbeginn", damit eine bestehende
@@ -36,6 +40,7 @@ const REQUIRED_SETTINGS_COLUMNS = ["Name", "Beruf", "Betrieb", "Ausbildungsjahr"
 
 let cachedTableId: string | null = null;
 let hasBeginnColumn = false;
+let hasBundeslandColumn = false;
 
 function defaults(): Profile {
   return {
@@ -45,24 +50,25 @@ function defaults(): Profile {
     ausbildungsjahr: process.env.AUSBILDUNGSJAHR ?? "1",
     ausbildungsbeginn: process.env.AUSBILDUNGSBEGINN ?? "",
     wochenstunden: 38.5,
+    bundesland: parseRegion(process.env.HOLIDAY_STATE, DEFAULT_REGION),
   };
 }
 
-async function addBeginnColumn(tableId: string): Promise<boolean> {
+async function addTextColumn(tableId: string, title: string): Promise<boolean> {
   try {
     const config = getNocoConfig();
     await ncFetch(`${config.baseUrl}/api/v2/meta/tables/${tableId}/columns`, {
       method: "POST",
       headers: ncHeaders(config.apiToken),
       body: JSON.stringify({
-        title: "Ausbildungsbeginn",
-        column_name: "Ausbildungsbeginn",
+        title,
+        column_name: title,
         uidt: "SingleLineText",
       }),
     });
     return true;
   } catch (err) {
-    console.error("Konnte Spalte 'Ausbildungsbeginn' nicht anlegen:", err);
+    console.error(`Konnte Spalte '${title}' nicht anlegen:`, err);
     return false;
   }
 }
@@ -83,7 +89,10 @@ export async function ensureSettingsTable(): Promise<string> {
     if (REQUIRED_SETTINGS_COLUMNS.every((col) => columnTitles.has(col))) {
       hasBeginnColumn = columnTitles.has("Ausbildungsbeginn")
         ? true
-        : await addBeginnColumn(table.id);
+        : await addTextColumn(table.id, "Ausbildungsbeginn");
+      hasBundeslandColumn = columnTitles.has("Bundesland")
+        ? true
+        : await addTextColumn(table.id, "Bundesland");
       cachedTableId = table.id;
       return table.id;
     }
@@ -103,11 +112,13 @@ export async function ensureSettingsTable(): Promise<string> {
         { title: "Ausbildungsjahr", uidt: "SingleLineText" },
         { title: "Ausbildungsbeginn", uidt: "SingleLineText" },
         { title: "Wochenstunden", uidt: "Decimal" },
+        { title: "Bundesland", uidt: "SingleLineText" },
       ],
     }),
   });
   const created = (await res.json()) as { id: string };
   hasBeginnColumn = true;
+  hasBundeslandColumn = true;
   cachedTableId = created.id;
   return created.id;
 }
@@ -120,6 +131,7 @@ function toProfile(record: SettingsRecord): Profile {
     ausbildungsjahr: record.Ausbildungsjahr ?? "1",
     ausbildungsbeginn: record.Ausbildungsbeginn ?? "",
     wochenstunden: record.Wochenstunden ?? 38.5,
+    bundesland: parseRegion(record.Bundesland, defaults().bundesland),
   };
 }
 
@@ -131,6 +143,7 @@ function toRecordFields(profile: Profile) {
     Ausbildungsjahr: profile.ausbildungsjahr,
     ...(hasBeginnColumn ? { Ausbildungsbeginn: profile.ausbildungsbeginn } : {}),
     Wochenstunden: profile.wochenstunden,
+    ...(hasBundeslandColumn ? { Bundesland: profile.bundesland } : {}),
   };
 }
 

@@ -73,8 +73,8 @@ export function WeeksView({
   }, []);
 
   const open = useMemo(
-    () => openDays(entries ?? [], profile?.ausbildungsbeginn),
-    [entries, profile?.ausbildungsbeginn],
+    () => openDays(entries ?? [], profile?.ausbildungsbeginn, undefined, profile?.bundesland),
+    [entries, profile?.ausbildungsbeginn, profile?.bundesland],
   );
 
   // ALLE Wochen vom Ausbildungsbeginn (bzw. ersten Eintrag) bis heute - auch
@@ -104,7 +104,7 @@ export function WeeksView({
         const d = addDays(monday, i);
         const list = byDate.get(d) ?? [];
         hours += list.reduce((s, e) => s + (e.Stunden || 0), 0);
-        if (d > today || d < first || !isWorkday(d)) continue;
+        if (d > today || d < first || !isWorkday(d, profile?.bundesland)) continue;
         daysDue += 1;
         if (dayStatus(list) === "ok") daysDone += 1;
       }
@@ -118,7 +118,7 @@ export function WeeksView({
       monday = addDays(monday, -7);
     }
     return out;
-  }, [entries, profile?.ausbildungsbeginn]);
+  }, [entries, profile?.ausbildungsbeginn, profile?.bundesland]);
 
   async function handleUpload(monday: string, file: File) {
     setUploadingWeek(monday);

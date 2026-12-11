@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isRegion } from "@/lib/holidays";
 import { getProfile, saveProfile, type Profile } from "@/lib/profile";
 import { requireOwner, requireOwnerOrReader } from "@/lib/authz";
 import { badRequest, isIsoDate, serverError, shortText } from "@/lib/validate";
@@ -45,6 +46,11 @@ export async function PUT(req: NextRequest) {
       return badRequest("Wochenstunden müssen zwischen 1 und 60 liegen.");
     }
 
+    const bundesland = body.bundesland;
+    if (bundesland !== undefined && !isRegion(bundesland)) {
+      return badRequest("Ungültiges Bundesland (erwartet Kürzel wie BB, BE, NW).");
+    }
+
     const updated: Profile = {
       ...current,
       traineeName: text("traineeName", current.traineeName),
@@ -53,6 +59,7 @@ export async function PUT(req: NextRequest) {
       ausbildungsjahr: jahr,
       ausbildungsbeginn: typeof beginn === "string" ? beginn : current.ausbildungsbeginn,
       wochenstunden: typeof stunden === "number" ? stunden : current.wochenstunden,
+      bundesland: isRegion(bundesland) ? bundesland : current.bundesland,
     };
     await saveProfile(updated);
     return NextResponse.json({ profile: updated });
