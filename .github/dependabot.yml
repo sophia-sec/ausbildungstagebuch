@@ -1,14 +1,25 @@
 version: 2
 updates:
+  # Patch-/Minor-Updates gebündelt; Major-Sprünge (z. B. Next 16, React-Major, Node-Major)
+  # werden bewusst manuell und mit Migrationsaufwand angegangen.
   - package-ecosystem: npm
     directory: /app
     schedule:
       interval: monthly
     open-pull-requests-limit: 5
+    groups:
+      npm-minor-patch:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: docker
     directory: /app
     schedule:
       interval: monthly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
