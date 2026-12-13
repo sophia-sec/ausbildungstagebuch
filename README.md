@@ -1,42 +1,50 @@
-# Ausbildungstagebuch
+<div align="center">
+
+# 📒 Ausbildungstagebuch
+
+**Das digitale Berichtsheft für die Fachinformatiker-Ausbildung – Tätigkeiten täglich erfassen, Wochennachweis als PDF, alles selbst gehostet.**
 
 [![CI](https://github.com/sophia-sec/ausbildungstagebuch/actions/workflows/ci.yml/badge.svg)](https://github.com/sophia-sec/ausbildungstagebuch/actions/workflows/ci.yml)
 [![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-green.svg)](LICENSE)
-![Next.js 15](https://img.shields.io/badge/Next.js-15-black)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-blue)
+![Next.js 15](https://img.shields.io/badge/Next.js-15-black?logo=nextdotjs)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white)
+![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ed?logo=docker&logoColor=white)
+![NocoDB](https://img.shields.io/badge/NocoDB-Backend-1f9f6f)
 
-Ein digitales **Berichtsheft für die Ausbildung zum Fachinformatiker für Systemintegration (FiSi)**.
-Tätigkeiten werden täglich in einer schlanken Weboberfläche erfasst; daraus entsteht der wöchentliche
-Ausbildungsnachweis als A4-PDF, den der Betrieb unterschreibt und der wieder hochgeladen werden kann.
-Läuft komplett selbst gehostet in Docker – mit einem Befehl installiert.
+<img src="docs/hero.png" alt="Ausbildungstagebuch auf Desktop und Smartphone, hell und dunkel" width="100%">
 
-<p align="center">
-  <img src="docs/screenshots/tagesansicht-desktop-light.png" alt="Tagesansicht im hellen Design" width="49%">
-  <img src="docs/screenshots/tagesansicht-desktop-dark.png" alt="Tagesansicht im dunklen Design" width="49%">
-</p>
+🇬🇧 [English summary](README.en.md)
 
-> Alle Screenshots und Beispiele zeigen erfundene Demo-Daten (fiktive Person und Firma).
+</div>
+
+> Alle Bilder und Beispiele zeigen erfundene Demo-Daten (fiktive Person und Firma).
+
+## Inhalt
+
+- [Funktionen](#funktionen) · [Screenshots](#screenshots) · [Schnellstart](#schnellstart) · [Konfiguration](#konfiguration)
+- [Update](#update) · [Architektur](#architektur) · [Entwicklung](#entwicklung) · [Sicherheit](#sicherheit)
+- [Was ich dabei gelernt habe](#was-ich-dabei-gelernt-habe) · [Roadmap](#roadmap) · [Lizenz](#lizenz)
 
 ## Funktionen
 
-- **Tagesansicht**: mehrere Tätigkeiten pro Tag, Dauer in 15-Minuten-Schritten, Umsortieren, Duplizieren,
-  „Vom letzten Arbeitstag übernehmen“, Tagesart (Betrieb, Berufsschule, Urlaub, Krank).
-- **Textbausteine** für typische FiSi-Tätigkeiten (Support, Clients, Server, Netzwerk, …) plus eigene Bausteine.
-- **Wochenübersicht** mit Fortschrittsring gegen die Wochenstunden, Lückenprüfung und Berichtsheft-Liste.
-- **Feiertage für alle 16 Bundesländer** (Voreinstellung Brandenburg, in den Einstellungen wählbar).
-- **Wochennachweis als PDF** im Layout des IHK-Berichtshefts, mit Upload der unterschriebenen Fassung.
-- **Freigabe-Workflow**: Ausbilder/in (Leserrolle) kann Wochen freigeben oder mit Rückmeldung ablehnen.
-- **Berufsschule automatisch aus WebUntis** (optional): leere Schultage werden befüllt, Ausfälle angepasst.
-- **„Mit KI verbessern“** (optional) über ein lokales Ollama-Modell oder einen Webhook.
-- **Anmeldung**: einfacher lokaler Login für Einzelnutzer **oder** Single Sign-on (OpenID Connect, z. B. Authentik).
-- **Dunkelmodus**, Smartphone-tauglich, Tastaturbedienung und Screenreader-Beschriftungen.
+- 📝 **Tagesansicht**: mehrere Tätigkeiten pro Tag, Dauer in 15-Minuten-Schritten, Umsortieren, Duplizieren, „Vom letzten Arbeitstag übernehmen“, Tagesart (Betrieb, Berufsschule, Urlaub, Krank).
+- 🧩 **Textbausteine** für typische FiSi-Tätigkeiten (Support, Clients, Server, Netzwerk, …) plus eigene Bausteine.
+- 📅 **Wochenübersicht** mit Fortschrittsring gegen die Wochenstunden, Lückenprüfung und Berichtsheft-Liste.
+- 🗓️ **Feiertage für alle 16 Bundesländer** (Voreinstellung Brandenburg, in den Einstellungen wählbar).
+- 📄 **Wochennachweis als PDF** im Layout des IHK-Berichtshefts, mit Upload der unterschriebenen Fassung.
+- ✅ **Freigabe-Workflow**: Ausbilder/in (Leserrolle) gibt Wochen frei oder lehnt sie mit Rückmeldung ab.
+- 🏫 **Berufsschule aus WebUntis** (optional): leere Schultage werden befüllt, Ausfälle angepasst.
+- ✨ **„Mit KI verbessern“** (optional) über ein lokales Ollama-Modell oder einen Webhook.
+- 🔐 **Anmeldung**: einfacher lokaler Login für Einzelnutzer **oder** Single Sign-on (OpenID Connect, z. B. Authentik).
+- 🌗 Dunkelmodus, Smartphone-tauglich, Tastaturbedienung und Screenreader-Beschriftungen.
 
-<details>
-<summary>Weitere Screenshots</summary>
+## Screenshots
 
-| Wochenübersicht | Einstellungen |
+| Hell | Dunkel |
 | --- | --- |
-| ![Wochenübersicht](docs/screenshots/wochenuebersicht-desktop-light.png) | ![Einstellungen](docs/screenshots/einstellungen-desktop-light.png) |
+| ![Tagesansicht hell](docs/screenshots/tagesansicht-desktop-light.png) | ![Tagesansicht dunkel](docs/screenshots/tagesansicht-desktop-dark.png) |
+| ![Wochenübersicht hell](docs/screenshots/wochenuebersicht-desktop-light.png) | ![Wochenübersicht dunkel](docs/screenshots/wochenuebersicht-desktop-dark.png) |
+| ![Einstellungen hell](docs/screenshots/einstellungen-desktop-light.png) | ![Einstellungen dunkel](docs/screenshots/einstellungen-desktop-dark.png) |
 
 | Eintrag bearbeiten | Wochennachweis als PDF |
 | --- | --- |
@@ -46,11 +54,9 @@ Läuft komplett selbst gehostet in Docker – mit einem Befehl installiert.
 | --- | --- | --- |
 | <img src="docs/screenshots/tagesansicht-mobil-light.png" width="240"> | <img src="docs/screenshots/tagesansicht-mobil-dark.png" width="240"> | <img src="docs/screenshots/wochenuebersicht-mobil-light.png" width="240"> |
 
-</details>
-
 ## Schnellstart
 
-Voraussetzung: [Docker](https://docs.docker.com/get-docker/) mit Compose-Plugin (unter Windows: Docker Desktop).
+⏱️ Etwa 5 Minuten. Voraussetzung: [Docker](https://docs.docker.com/get-docker/) mit Compose-Plugin (unter Windows: Docker Desktop).
 Danach genügt ein Befehl; das Skript prüft Docker, erzeugt eine `.env` mit zufälligen Geheimnissen, fragt das
 Nötigste ab, startet den Stack und nennt die Adresse.
 
@@ -150,6 +156,25 @@ und im Volume `signed_docs` – sie überstehen Updates. Backup z. B. mit
 
 Eine bereits laufende, ältere Instanz stellst du mit [docs/MIGRATION.md](docs/MIGRATION.md) um.
 
+## Architektur
+
+```mermaid
+flowchart LR
+    Browser["Browser<br/>(Desktop / Smartphone)"] -->|HTTPS| App
+    subgraph Compose["Docker Compose"]
+        App["Next.js-App<br/>(Auth.js, API-Routen, PDF)"] -->|REST + API-Token| Noco["NocoDB"]
+        Noco --> PG[("Postgres")]
+        App --- Vol[("Volume:<br/>unterschriebene PDFs")]
+    end
+    App -.->|optional| SSO["OIDC / Authentik"]
+    App -.->|optional| Untis["WebUntis"]
+    App -.->|optional| LLM["Ollama / Webhook"]
+```
+
+Die App ist eine einzelne Next.js-Anwendung; NocoDB (mit Postgres) dient als Datenschicht und wird beim
+ersten Start automatisch eingerichtet. Details, Datenmodell und Rollenkonzept stehen in
+[docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md).
+
 ## Entwicklung
 
 ```bash
@@ -179,6 +204,36 @@ Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS · Auth.js (ne
 - Alle Seiten und APIs sind durch Middleware geschützt; Login-Versuche und der PDF-Endpunkt sind gegen
   Passwort-Raten begrenzt; ändernde Aufrufe prüfen die Herkunft (CSRF).
 - Betrieb über das Internet nur hinter HTTPS (Reverse-Proxy/Tunnel) und mit starkem Passwort oder SSO.
+
+## Was ich dabei gelernt habe
+
+Das Projekt ist aus meinem eigenen Bedarf in der Ausbildung entstanden und mit der Zeit zu einer vollständigen,
+installierbaren Anwendung gewachsen. Dabei habe ich vor allem gelernt:
+
+- **Betrieb statt nur Code:** Ein Stack aus App, NocoDB und Postgres will sauber konfiguriert, mit Healthchecks
+  versehen und updatefähig sein. Docker Compose, Volumes, Netzwerke und Profile sind für mich dadurch greifbar geworden.
+- **Konfiguration von Code trennen:** Eine laufende Instanz und das öffentliche Projekt müssen sich vertragen.
+  Alles Instanzspezifische liegt in `.env` und einer nicht versionierten Override-Datei, sodass ein `git pull` nichts überschreibt.
+- **Sicherheit von Anfang an:** Geheimnisse außerhalb des Repositorys, Rollen (Besitzer/Leser), Schutz gegen
+  Passwort-Raten und CSRF, Secret-Scans in der CI und ein Blick auf die Git-Historie vor dem Veröffentlichen.
+- **Wartbarkeit:** Eine 2.000-Zeilen-Datei in Komponenten zu zerlegen, Linting, Formatierung, Typprüfung und Tests
+  (Feiertage, Wochenrechnung, Login, PDF) einzuführen und über CI abzusichern, hat Änderungen deutlich weniger riskant gemacht.
+- **Barrierefreiheit und Gestaltung:** Kontraste, Fokusrahmen, Dunkelmodus und eine brauchbare Smartphone-Ansicht
+  sind Arbeit, kein Beiwerk – aber sie machen eine Anwendung erst wirklich nutzbar.
+- **Dokumentation:** Installationsskripte für Linux und Windows, Migrationsanleitung und Architekturübersicht
+  zwingen dazu, die eigenen Entscheidungen zu erklären.
+
+## Roadmap
+
+- [ ] Englische Oberfläche (Internationalisierung)
+- [ ] Mehrere Auszubildende bzw. Mandanten in einer Instanz
+- [ ] Eigene Passwörter pro Leser und Passwort-Änderung in der App
+- [ ] Export des gesamten Berichtshefts als ZIP/Sammel-PDF
+- [ ] Automatische Tests im Browser (Playwright) für die wichtigsten Abläufe
+- [ ] Optionale Erinnerungen bei offenen Tagen (E-Mail/Webhook)
+- [ ] Anpassbare PDF-Vorlagen für weitere Kammern/Berufe
+
+Ideen und Fehler gern als [Issue](https://github.com/sophia-sec/ausbildungstagebuch/issues).
 
 ## Lizenz
 
